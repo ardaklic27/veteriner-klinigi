@@ -2,7 +2,7 @@
 
 - **Öğrenci No:** b241210072
 - **Ad Soyad:** Arda Kılıç
-- **Ders Grubu:** (eklenecek)
+- **Ders Grubu:** 1. Öğretim A Grubu
 - **GitHub:** https://github.com/ardaklic27/veteriner-klinigi
 
 ## Proje Hakkında
