@@ -1,0 +1,33 @@
+@using Microsoft.AspNetCore.Identity
+@using VeterinerKlinigi.Constants
+@using VeterinerKlinigi.Models.Entities
+@inject SignInManager<ApplicationUser> SignInManager
+
+<ul class="navbar-nav">
+    @if (SignInManager.IsSignedIn(User))
+    {
+        if (User.IsInRole(Roller.Admin))
+        {
+            <li class="nav-item">
+                <a class="nav-link text-dark fw-semibold" asp-area="Admin" asp-controller="Panel" asp-action="Index">Admin Paneli</a>
+            </li>
+        }
+        <li class="nav-item">
+            <span class="nav-link text-muted">@User.Identity?.Name</span>
+        </li>
+        <li class="nav-item">
+            <form asp-area="" asp-controller="Hesap" asp-action="Cikis" method="post" class="d-inline">
+                <button type="submit" class="nav-link btn btn-link text-dark">Çıkış</button>
+            </form>
+        </li>
+    }
+    else
+    {
+        <li class="nav-item">
+            <a class="nav-link text-dark" asp-area="" asp-controller="Hesap" asp-action="Kayit">Kayıt Ol</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link text-dark" asp-area="" asp-controller="Hesap" asp-action="Giris">Giriş Yap</a>
+        </li>
+    }
+</ul>
