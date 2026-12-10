@@ -1,0 +1,24 @@
+@model Klinik
+@{
+    ViewData["Title"] = "Klinik Sil";
+}
+ 
+<h1 class="h3 mb-3">Klinik Sil</h1>
+ 
+<div class="alert alert-warning">
+    <strong>@Model.Ad</strong> kliniğini silmek istediğinize emin misiniz?
+    Bu kliniğe bağlı <strong>@Model.Hizmetler.Count</strong> hizmet ve tüm çalışma saatleri de silinecek.
+</div>
+ 
+<dl class="row">
+    <dt class="col-sm-2">Adres</dt>
+    <dd class="col-sm-10">@Model.Adres</dd>
+    <dt class="col-sm-2">Telefon</dt>
+    <dd class="col-sm-10">@(Model.Telefon ?? "-")</dd>
+</dl>
+ 
+<form asp-action="Sil" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Evet, sil</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+</form>
+ 

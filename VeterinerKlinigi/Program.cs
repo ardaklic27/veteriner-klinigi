@@ -1,7 +1,10 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Data;
 using VeterinerKlinigi.Models.Entities;
+using VeterinerKlinigi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,7 +29,6 @@ builder.Services
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
 
-// Giriş yapılmamışsa / yetki yoksa yönlendirilecek sayfalar
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Hesap/Giris";
@@ -34,11 +36,15 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
 });
 
+// Servis katmanı: iş kuralları burada. MVC, REST API ve MCP aynı servisleri kullanır.
+// Scoped = her HTTP isteği için bir örnek (DbContext ile aynı ömür).
+builder.Services.AddScoped<IKlinikService, KlinikService>();
+builder.Services.AddScoped<IHizmetService, HizmetService>();
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
-// Migration'ları uygula, rolleri ve admin hesabını oluştur
 await SeedData.InitializeAsync(app.Services);
 
 if (!app.Environment.IsDevelopment())
@@ -46,6 +52,16 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
+
+// Sayılar her yerde nokta ile okunur/yazılır (750.50).
+// Mac Türkçe olduğunda sunucu virgül beklerdi, tarayıcı doğrulaması ise nokta bekler; bu ayar ikisini eşitler.
+var kultur = CultureInfo.InvariantCulture;
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(kultur),
+    SupportedCultures = new[] { kultur },
+    SupportedUICultures = new[] { kultur }
+});
 
 app.UseHttpsRedirection();
 app.UseRouting();
@@ -55,7 +71,6 @@ app.UseAuthorization();  // Buna yetkin var mı?
 
 app.MapStaticAssets();
 
-// Admin paneli gibi "area"lar için rota
 app.MapControllerRoute(
     name: "areas",
     pattern: "{area:exists}/{controller=Panel}/{action=Index}/{id?}")

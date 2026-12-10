@@ -1,19 +1,32 @@
 @{
     ViewData["Title"] = "Admin Paneli";
+    var moduller = new (string Ad, string? Controller, string Aciklama)[]
+    {
+        ("Klinikler", "Klinikler", "Klinik bilgileri ve çalışma saatleri"),
+        ("Hizmetler", "Hizmetler", "Muayene, aşı, kısırlaştırma… süre ve ücretleri"),
+        ("Veterinerler", null, "Yakında eklenecek"),
+        ("Uzmanlıklar", null, "Yakında eklenecek"),
+        ("Randevular", null, "Yakında eklenecek")
+    };
 }
-
+ 
 <h1 class="h3 mb-4">Admin Paneli</h1>
-
+ 
 <div class="row g-3">
-    @foreach (var modul in new[] { "Klinikler", "Hizmetler", "Veterinerler", "Uzmanlıklar", "Randevular" })
+    @foreach (var modul in moduller)
     {
         <div class="col-sm-6 col-lg-4">
-            <div class="card h-100 shadow-sm">
+            <div class="card h-100 shadow-sm @(modul.Controller is null ? "opacity-50" : "")">
                 <div class="card-body">
-                    <h2 class="h5">@modul</h2>
-                    <p class="text-muted small mb-0">Yakında eklenecek.</p>
+                    <h2 class="h5">@modul.Ad</h2>
+                    <p class="text-muted small">@modul.Aciklama</p>
+                    @if (modul.Controller is not null)
+                    {
+                        <a asp-controller="@modul.Controller" asp-action="Index" class="btn btn-sm btn-primary stretched-link">Yönet</a>
+                    }
                 </div>
             </div>
         </div>
     }
 </div>
+ 

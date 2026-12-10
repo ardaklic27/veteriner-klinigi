@@ -1,0 +1,49 @@
+@model List<Klinik>
+@{
+    ViewData["Title"] = "Klinikler";
+}
+ 
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Klinikler</h1>
+    <a asp-action="Ekle" class="btn btn-primary">+ Yeni Klinik</a>
+</div>
+ 
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Henüz klinik eklenmedi.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Klinik</th>
+                    <th>Adres</th>
+                    <th>Telefon</th>
+                    <th class="text-center">Hizmet</th>
+                    <th class="text-center">Veteriner</th>
+                    <th class="text-end">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var klinik in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@klinik.Ad</td>
+                        <td>@klinik.Adres</td>
+                        <td>@(klinik.Telefon ?? "-")</td>
+                        <td class="text-center">@klinik.Hizmetler.Count</td>
+                        <td class="text-center">@klinik.Veterinerler.Count</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="CalismaSaatleri" asp-route-id="@klinik.Id" class="btn btn-sm btn-outline-secondary">Çalışma Saatleri</a>
+                            <a asp-action="Duzenle" asp-route-id="@klinik.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                            <a asp-action="Sil" asp-route-id="@klinik.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+ 

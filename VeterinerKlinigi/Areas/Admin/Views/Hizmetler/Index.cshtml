@@ -1,0 +1,60 @@
+@model List<Hizmet>
+@{
+    ViewData["Title"] = "Hizmetler";
+}
+ 
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Hizmetler</h1>
+    <a asp-action="Ekle" class="btn btn-primary">+ Yeni Hizmet</a>
+</div>
+ 
+<form asp-action="Index" method="get" class="row g-2 align-items-center mb-3">
+    <div class="col-auto">
+        <select name="klinikId" asp-items="ViewBag.Klinikler" class="form-select" onchange="this.form.submit()">
+            <option value="">Tüm klinikler</option>
+        </select>
+    </div>
+</form>
+ 
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Gösterilecek hizmet yok.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Hizmet</th>
+                    <th>Klinik</th>
+                    <th class="text-end">Süre</th>
+                    <th class="text-end">Ücret</th>
+                    <th class="text-end">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var hizmet in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">@hizmet.Ad</div>
+                            @if (!string.IsNullOrEmpty(hizmet.Aciklama))
+                            {
+                                <div class="small text-muted">@hizmet.Aciklama</div>
+                            }
+                        </td>
+                        <td>@hizmet.Klinik.Ad</td>
+                        <td class="text-end">@hizmet.SureDakika dk</td>
+                        <td class="text-end">@Bicim.Para(hizmet.Ucret)</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Duzenle" asp-route-id="@hizmet.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                            <a asp-action="Sil" asp-route-id="@hizmet.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+ 
