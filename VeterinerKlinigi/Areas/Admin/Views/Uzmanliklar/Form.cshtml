@@ -1,0 +1,29 @@
+@model UzmanlikFormViewModel
+@{
+    var yeniMi = Model.Id == 0;
+    ViewData["Title"] = yeniMi ? "Yeni Uzmanlık" : "Uzmanlık Düzenle";
+}
+
+<h1 class="h3 mb-4">@ViewData["Title"]</h1>
+
+<div class="row">
+    <div class="col-lg-6">
+        <form asp-action="@(yeniMi ? "Ekle" : "Duzenle")" asp-route-id="@(yeniMi ? (int?)null : Model.Id)" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <input type="hidden" asp-for="Id" />
+
+            <div class="mb-3">
+                <label asp-for="Ad" class="form-label"></label>
+                <input asp-for="Ad" class="form-control" placeholder="Örn: Cerrahi" />
+                <span asp-validation-for="Ad" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-success">Kaydet</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

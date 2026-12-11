@@ -1,0 +1,128 @@
+@model VeterinerFormViewModel
+@{
+    var yeniMi = Model.Id == 0;
+    ViewData["Title"] = yeniMi ? "Yeni Veteriner" : "Veteriner Düzenle";
+}
+
+<h1 class="h3 mb-4">@ViewData["Title"]</h1>
+
+<div class="row">
+    <div class="col-lg-7">
+        <form asp-action="@(yeniMi ? "Ekle" : "Duzenle")" asp-route-id="@(yeniMi ? (int?)null : Model.Id)" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="MevcutHesapEmail" />
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="AdSoyad" class="form-label"></label>
+                    <input asp-for="AdSoyad" class="form-control" placeholder="Örn: Dr. Ayşe Yılmaz" />
+                    <span asp-validation-for="AdSoyad" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Telefon" class="form-label"></label>
+                    <input asp-for="Telefon" class="form-control" placeholder="0555 123 45 67" />
+                    <span asp-validation-for="Telefon" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="KlinikId" class="form-label"></label>
+                <select asp-for="KlinikId" asp-items="ViewBag.Klinikler" class="form-select">
+                    <option value="0">-- Klinik seçin --</option>
+                </select>
+                <span asp-validation-for="KlinikId" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label d-block">Uzmanlık Alanları</label>
+                @if (!Model.TumUzmanliklar.Any())
+                {
+                    <div class="form-text">Önce <a asp-controller="Uzmanliklar" asp-action="Index">Uzmanlıklar</a> sayfasından uzmanlık alanı ekleyin.</div>
+                }
+                @foreach (var uzmanlik in Model.TumUzmanliklar)
+                {
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" name="SeciliUzmanlikIdleri" value="@uzmanlik.Id"
+                               id="uzm-@uzmanlik.Id" checked="@Model.SeciliUzmanlikIdleri.Contains(uzmanlik.Id)" />
+                        <label class="form-check-label" for="uzm-@uzmanlik.Id">@uzmanlik.Ad</label>
+                    </div>
+                }
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label d-block">Verebildiği Hizmetler</label>
+                @* Her kliniğin hizmetleri ayrı bir kutuda. Aşağıdaki script yalnızca seçili kliniğinkini gösterir. *@
+                @foreach (var grup in Model.TumHizmetler.GroupBy(h => h.KlinikId))
+                {
+                    <div class="hizmet-grubu border rounded p-2" data-klinik="@grup.Key">
+                        @foreach (var hizmet in grup)
+                        {
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="SeciliHizmetIdleri" value="@hizmet.Id"
+                                       id="hzm-@hizmet.Id" checked="@Model.SeciliHizmetIdleri.Contains(hizmet.Id)" />
+                                <label class="form-check-label" for="hzm-@hizmet.Id">
+                                    @hizmet.Ad <span class="text-muted small">(@hizmet.SureDakika dk)</span>
+                                </label>
+                            </div>
+                        }
+                    </div>
+                }
+                <div id="hizmetYok" class="form-text">Klinik seçin. Seçtiğiniz kliniğin hizmetleri burada listelenir.</div>
+            </div>
+
+            <fieldset class="border rounded p-3 mb-3">
+                <legend class="fs-6 w-auto px-2 mb-0 float-none">Giriş hesabı</legend>
+                @if (Model.MevcutHesapEmail is not null)
+                {
+                    <p class="mb-0">Bu veteriner <strong>@Model.MevcutHesapEmail</strong> hesabıyla giriş yapıyor.</p>
+                }
+                else
+                {
+                    <p class="small text-muted">İsteğe bağlı. Doldurursanız hekim bu bilgilerle giriş yapar ve Veteriner rolünü alır.</p>
+                    <div class="row">
+                        <div class="col-md-6 mb-2">
+                            <label asp-for="Email" class="form-label"></label>
+                            <input asp-for="Email" class="form-control" autocomplete="off" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <label asp-for="Sifre" class="form-label"></label>
+                            <input asp-for="Sifre" class="form-control" autocomplete="new-password" />
+                            <span asp-validation-for="Sifre" class="text-danger small"></span>
+                        </div>
+                    </div>
+                }
+            </fieldset>
+
+            <button type="submit" class="btn btn-success">Kaydet</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Klinik değişince yalnızca o kliniğin hizmetleri görünsün.
+        // Gizlenen kutulardaki işaretler kaldırılır, yoksa başka kliniğin hizmeti de gönderilirdi.
+        const klinikSecimi = document.getElementById('KlinikId');
+
+        function hizmetleriFiltrele() {
+            let gorunenVar = false;
+            document.querySelectorAll('.hizmet-grubu').forEach(grup => {
+                const ayniKlinik = grup.dataset.klinik === klinikSecimi.value;
+                grup.classList.toggle('d-none', !ayniKlinik);
+                if (ayniKlinik) {
+                    gorunenVar = true;
+                } else {
+                    grup.querySelectorAll('input').forEach(kutu => kutu.checked = false);
+                }
+            });
+            document.getElementById('hizmetYok').classList.toggle('d-none', gorunenVar);
+        }
+
+        klinikSecimi.addEventListener('change', hizmetleriFiltrele);
+        hizmetleriFiltrele();
+    </script>
+}

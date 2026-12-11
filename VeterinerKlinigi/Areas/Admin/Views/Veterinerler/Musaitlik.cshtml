@@ -1,0 +1,88 @@
+@model Veteriner
+@{
+    ViewData["Title"] = "Müsaitlik Saatleri";
+}
+
+<h1 class="h3 mb-1">Müsaitlik Saatleri</h1>
+<p class="text-muted mb-4">@Model.AdSoyad · @Model.Klinik.Ad</p>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h2 class="h6 mb-3">Yeni müsaitlik ekle</h2>
+                <form asp-action="MusaitlikEkle" method="post" class="row g-2 align-items-end">
+                    <input type="hidden" name="VeterinerId" value="@Model.Id" />
+                    <div class="col-sm-4">
+                        <label for="Gun" class="form-label small mb-1">Gün</label>
+                        <select id="Gun" name="Gun" asp-items="ViewBag.Gunler" class="form-select"></select>
+                    </div>
+                    <div class="col-sm-3">
+                        <label for="Baslangic" class="form-label small mb-1">Başlangıç</label>
+                        <input id="Baslangic" name="Baslangic" type="time" value="09:00" class="form-control" required />
+                    </div>
+                    <div class="col-sm-3">
+                        <label for="Bitis" class="form-label small mb-1">Bitiş</label>
+                        <input id="Bitis" name="Bitis" type="time" value="12:00" class="form-control" required />
+                    </div>
+                    <div class="col-sm-2">
+                        <button type="submit" class="btn btn-success w-100">Ekle</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        @if (!Model.Musaitlikler.Any())
+        {
+            <div class="alert alert-info">Henüz müsaitlik eklenmedi. Müsaitliği olmayan hekime randevu alınamaz.</div>
+        }
+        else
+        {
+            <table class="table align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Gün</th>
+                        <th>Saat</th>
+                        <th class="text-end">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var musaitlik in Model.Musaitlikler)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@Bicim.GunAdi(musaitlik.Gun)</td>
+                            <td>@Bicim.Saat(musaitlik.Baslangic) – @Bicim.Saat(musaitlik.Bitis)</td>
+                            <td class="text-end">
+                                <form asp-action="MusaitlikSil" asp-route-id="@Model.Id" asp-route-musaitlikId="@musaitlik.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h6 mb-3">Kliniğin çalışma saatleri</h2>
+                <table class="table table-sm mb-0">
+                    @foreach (var saat in Model.Klinik.CalismaSaatleri)
+                    {
+                        <tr>
+                            <td>@Bicim.GunAdi(saat.Gun)</td>
+                            <td class="text-end @(saat.KapaliMi ? "text-danger" : "")">
+                                @(saat.KapaliMi ? "Kapalı" : $"{Bicim.Saat(saat.Acilis)} – {Bicim.Saat(saat.Kapanis)}")
+                            </td>
+                        </tr>
+                    }
+                </table>
+                <div class="form-text mt-2">Müsaitlik bu saatlerin dışına taşamaz.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<a asp-action="Index" class="btn btn-outline-secondary mt-3">← Veterinerlere dön</a>

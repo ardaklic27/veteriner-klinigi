@@ -40,6 +40,8 @@ builder.Services.ConfigureApplicationCookie(options =>
 // Scoped = her HTTP isteği için bir örnek (DbContext ile aynı ömür).
 builder.Services.AddScoped<IKlinikService, KlinikService>();
 builder.Services.AddScoped<IHizmetService, HizmetService>();
+builder.Services.AddScoped<IUzmanlikService, UzmanlikService>();
+builder.Services.AddScoped<IVeterinerService, VeterinerService>();
 
 builder.Services.AddControllersWithViews();
 

@@ -1,0 +1,19 @@
+@model Uzmanlik
+@{
+    ViewData["Title"] = "Uzmanlık Sil";
+}
+
+<h1 class="h3 mb-3">Uzmanlık Sil</h1>
+
+<div class="alert alert-warning">
+    <strong>@Model.Ad</strong> uzmanlık alanını silmek istediğinize emin misiniz?
+    @if (Model.Veterinerler.Any())
+    {
+        <div class="mt-2">Bu alan <strong>@Model.Veterinerler.Count</strong> veterinere atanmış. Önce veterinerlerden kaldırmadan silinemez.</div>
+    }
+</div>
+
+<form asp-action="Sil" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Evet, sil</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+</form>

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Data;
 using VeterinerKlinigi.Models.Entities;
+using VeterinerKlinigi.Helpers;
 
 namespace VeterinerKlinigi.Services;
 
@@ -101,14 +102,17 @@ public class HizmetService : IHizmetService
             return IslemSonucu.Basarisiz("Seçilen klinik bulunamadı.");
         }
 
-        // Aynı klinikte aynı isimde iki hizmet olmasın
-        var ayniIsimVar = await _db.Hizmetler.AnyAsync(h =>
-            h.KlinikId == hizmet.KlinikId &&
-            h.Ad == hizmet.Ad &&
-            h.Id != hizmet.Id);
+        // Aynı klinikte aynı isimde iki hizmet olmasın ("Genel Muayene" ile "genel muayene" de aynı sayılır)
+        var digerIsimler = await _db.Hizmetler
+            .Where(h => h.KlinikId == hizmet.KlinikId && h.Id != hizmet.Id)
+            .Select(h => h.Ad)
+            .ToListAsync();
+
+        var ayniIsimVar = digerIsimler.Any(ad => Bicim.AyniMetin(ad, hizmet.Ad));
 
         return ayniIsimVar
             ? IslemSonucu.Basarisiz("Bu klinikte aynı isimde bir hizmet zaten var.")
             : IslemSonucu.Tamam();
     }
-}
+    
+    }

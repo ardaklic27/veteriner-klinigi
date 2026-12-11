@@ -16,4 +16,13 @@ public static class Bicim
 
     // Pazartesi ilk gün olacak şekilde sıralama anahtarı (Pazartesi=0 ... Pazar=6)
     public static int HaftaSirasi(DayOfWeek gun) => ((int)gun + 6) % 7;
+        // "Cerrahi", "cerrahi", "CERRAHİ" ve "CERRAHI" aynı kabul edilir; baştaki/sondaki boşluklar yok sayılır.
+    // Türkçe kural İ/i eşleşmesini, genel (invariant) kural I/i eşleşmesini yakalar.
+    public static bool AyniMetin(string? a, string? b)
+    {
+        a = a?.Trim();
+        b = b?.Trim();
+        return string.Compare(a, b, Tr, CompareOptions.IgnoreCase) == 0
+            || string.Compare(a, b, CultureInfo.InvariantCulture, CompareOptions.IgnoreCase) == 0;
+    }
 }
