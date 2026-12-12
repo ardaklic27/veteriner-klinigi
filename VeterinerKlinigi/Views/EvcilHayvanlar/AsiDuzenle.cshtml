@@ -1,0 +1,45 @@
+@model AsiKaydiFormViewModel
+@{
+    ViewData["Title"] = "Aşı Kaydını Düzenle";
+}
+
+<h1 class="h3 mb-1">Aşı Kaydını Düzenle</h1>
+<p class="text-muted mb-4">@ViewBag.HayvanAdi</p>
+
+<div class="row">
+    <div class="col-lg-6">
+        <form asp-action="AsiDuzenle" asp-route-id="@Model.EvcilHayvanId" asp-route-asiId="@Model.Id" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            @* asp-for="Id" KULLANMIYORUZ: adres çubuğundaki id (hayvan no) ModelState'te "id" olarak durur ve
+               tag helper onu Model.Id'nin (aşı no) yerine yazardı. Bu yüzden değeri elle veriyoruz. *@
+            <input type="hidden" name="Id" value="@Model.Id" />
+            <input type="hidden" asp-for="EvcilHayvanId" />
+
+            <div class="mb-3">
+                <label asp-for="AsiAdi" class="form-label"></label>
+                <input asp-for="AsiAdi" class="form-control" />
+                <span asp-validation-for="AsiAdi" class="text-danger small"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="YapildigiTarih" class="form-label"></label>
+                    <input asp-for="YapildigiTarih" type="date" class="form-control" />
+                    <span asp-validation-for="YapildigiTarih" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="SonrakiDozTarihi" class="form-label"></label>
+                    <input asp-for="SonrakiDozTarihi" type="date" class="form-control" />
+                    <span asp-validation-for="SonrakiDozTarihi" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-success">Kaydet</button>
+            <a asp-action="Detay" asp-route-id="@Model.EvcilHayvanId" class="btn btn-outline-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

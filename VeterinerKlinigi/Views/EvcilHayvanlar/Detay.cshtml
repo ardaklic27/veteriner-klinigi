@@ -1,0 +1,116 @@
+@model EvcilHayvan
+@{
+    ViewData["Title"] = Model.Ad;
+    var personelMi = User.PersonelMi();
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            @if (Model.FotografYolu is not null)
+            {
+                <img src="@Model.FotografYolu" alt="@Model.Ad" class="card-img-top" style="max-height: 320px; object-fit: cover" />
+            }
+            else
+            {
+                <div class="card-img-top bg-light d-flex align-items-center justify-content-center text-muted" style="height: 200px; font-size: 4rem">🐾</div>
+            }
+            <div class="card-body">
+                <h1 class="h4">@Model.Ad</h1>
+                <table class="table table-sm mb-3">
+                    <tr><th class="fw-normal text-muted">Tür</th><td>@Model.Tur</td></tr>
+                    <tr><th class="fw-normal text-muted">Irk</th><td>@(Model.Irk ?? "-")</td></tr>
+                    <tr><th class="fw-normal text-muted">Doğum</th><td>@Bicim.Tarih(Model.DogumTarihi) <span class="text-muted small">(@Bicim.Yas(Model.DogumTarihi))</span></td></tr>
+                    <tr><th class="fw-normal text-muted">Kilo</th><td>@Bicim.Kilo(Model.Kilo)</td></tr>
+                    @if (personelMi)
+                    {
+                        <tr><th class="fw-normal text-muted">Sahibi</th><td>@Model.Sahip.AdSoyad<div class="small text-muted">@Model.Sahip.Email</div></td></tr>
+                    }
+                </table>
+                <a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                <a asp-action="Sil" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+            </div>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary mt-3">← Listeye dön</a>
+    </div>
+
+    <div class="col-lg-8">
+        <h2 class="h5 mb-3">Aşı Kayıtları</h2>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h3 class="h6 mb-3">Yeni aşı kaydı</h3>
+                <form asp-action="AsiEkle" method="post" class="row g-2 align-items-end">
+                    <input type="hidden" name="EvcilHayvanId" value="@Model.Id" />
+                    <div class="col-md-4">
+                        <label for="AsiAdi" class="form-label small mb-1">Aşı adı</label>
+                        <input id="AsiAdi" name="AsiAdi" class="form-control" list="asiOnerileri" maxlength="100" placeholder="Örn: Kuduz" required />
+                        <datalist id="asiOnerileri">
+                            <option value="Kuduz"></option>
+                            <option value="Karma (DHPPi)"></option>
+                            <option value="Karma (FVRCP)"></option>
+                            <option value="Lösemi (FeLV)"></option>
+                            <option value="Leptospiroz"></option>
+                            <option value="Bronşin"></option>
+                            <option value="İç parazit"></option>
+                            <option value="Dış parazit"></option>
+                        </datalist>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="YapildigiTarih" class="form-label small mb-1">Yapıldığı tarih</label>
+                        <input id="YapildigiTarih" name="YapildigiTarih" type="date" value="@bugun.ToString("yyyy-MM-dd")" max="@bugun.ToString("yyyy-MM-dd")" class="form-control" required />
+                    </div>
+                    <div class="col-md-3">
+                        <label for="SonrakiDozTarihi" class="form-label small mb-1">Sonraki doz <span class="text-muted">(isteğe bağlı)</span></label>
+                        <input id="SonrakiDozTarihi" name="SonrakiDozTarihi" type="date" class="form-control" />
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-success w-100">Ekle</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        @if (!Model.AsiKayitlari.Any())
+        {
+            <div class="alert alert-info">Henüz aşı kaydı yok.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Aşı</th>
+                            <th>Yapıldığı Tarih</th>
+                            <th>Sonraki Doz</th>
+                            <th class="text-end">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var asi in Model.AsiKayitlari)
+                        {
+                            var durum = AsiTakvimi.Durum(asi, Model.AsiKayitlari, bugun);
+                            <tr>
+                                <td class="fw-semibold">@asi.AsiAdi</td>
+                                <td>@Bicim.Tarih(asi.YapildigiTarih)</td>
+                                <td>
+                                    @(asi.SonrakiDozTarihi is null ? "-" : Bicim.Tarih(asi.SonrakiDozTarihi.Value))
+                                    <span class="badge text-bg-@durum.Renk ms-1">@durum.Metin</span>
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <a asp-action="AsiDuzenle" asp-route-id="@Model.Id" asp-route-asiId="@asi.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                                    <form asp-action="AsiSil" asp-route-id="@Model.Id" asp-route-asiId="@asi.Id" method="post" class="d-inline"
+                                          onsubmit="return confirm('Bu aşı kaydı silinsin mi?')">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,82 @@
+@model EvcilHayvanFormViewModel
+@{
+    var yeniMi = Model.Id == 0;
+    ViewData["Title"] = yeniMi ? "Yeni Evcil Hayvan" : "Evcil Hayvanı Düzenle";
+    var bugun = DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd");
+}
+
+<h1 class="h3 mb-4">@ViewData["Title"]</h1>
+
+<div class="row">
+    <div class="col-lg-7">
+        @* Dosya yüklemek için enctype="multipart/form-data" şart. Yoksa Fotograf her zaman boş (null) gelir. *@
+        <form asp-action="@(yeniMi ? "Ekle" : "Duzenle")" asp-route-id="@(yeniMi ? (int?)null : Model.Id)" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <input type="hidden" asp-for="Id" />
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Ad" class="form-label"></label>
+                    <input asp-for="Ad" class="form-control" placeholder="Örn: Pamuk" />
+                    <span asp-validation-for="Ad" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Tur" class="form-label"></label>
+                    <select asp-for="Tur" asp-items="ViewBag.Turler" class="form-select">
+                        <option value="">-- Tür seçin --</option>
+                    </select>
+                    <span asp-validation-for="Tur" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Irk" class="form-label"></label>
+                <input asp-for="Irk" class="form-control" placeholder="Örn: Tekir, Golden Retriever (isteğe bağlı)" />
+                <span asp-validation-for="Irk" class="text-danger small"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="DogumTarihi" class="form-label"></label>
+                    <input asp-for="DogumTarihi" type="date" max="@bugun" class="form-control" />
+                    <span asp-validation-for="DogumTarihi" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Kilo" class="form-label"></label>
+                    <input asp-for="Kilo" type="number" step="0.01" min="0.01" class="form-control" placeholder="Örn: 4.25" />
+                    <span asp-validation-for="Kilo" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Fotograf" class="form-label"></label>
+                @if (Model.MevcutFotografYolu is not null)
+                {
+                    <div class="d-flex align-items-center gap-3 mb-2">
+                        <img src="@Model.MevcutFotografYolu" alt="Mevcut fotoğraf" class="rounded" style="width: 96px; height: 96px; object-fit: cover" />
+                        <div class="form-check">
+                            <input asp-for="FotografiKaldir" class="form-check-input" />
+                            <label asp-for="FotografiKaldir" class="form-check-label"></label>
+                        </div>
+                    </div>
+                }
+                <input asp-for="Fotograf" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control" />
+                <div class="form-text">İsteğe bağlı. JPG, PNG veya WEBP, en fazla 2 MB.@(Model.MevcutFotografYolu is null ? "" : " Yeni fotoğraf seçerseniz eskisinin yerine geçer.")</div>
+            </div>
+
+            <button type="submit" class="btn btn-success">Kaydet</button>
+            @if (yeniMi)
+            {
+                <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+            }
+            else
+            {
+                <a asp-action="Detay" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Vazgeç</a>
+            }
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

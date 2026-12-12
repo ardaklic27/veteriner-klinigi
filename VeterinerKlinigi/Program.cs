@@ -42,6 +42,8 @@ builder.Services.AddScoped<IKlinikService, KlinikService>();
 builder.Services.AddScoped<IHizmetService, HizmetService>();
 builder.Services.AddScoped<IUzmanlikService, UzmanlikService>();
 builder.Services.AddScoped<IVeterinerService, VeterinerService>();
+builder.Services.AddScoped<IFotografService, FotografService>();
+builder.Services.AddScoped<IEvcilHayvanService, EvcilHayvanService>();
 
 builder.Services.AddControllersWithViews();
 
@@ -66,6 +68,8 @@ app.UseRequestLocalization(new RequestLocalizationOptions
 });
 
 app.UseHttpsRedirection();
+// Çalışırken yüklenen fotoğraflar (wwwroot/uploads) için. MapStaticAssets yalnızca derleme anında var olan dosyaları sunar.
+app.UseStaticFiles();
 app.UseRouting();
 
 app.UseAuthentication(); // Kimsin?

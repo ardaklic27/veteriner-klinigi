@@ -1,0 +1,80 @@
+@model List<EvcilHayvan>
+@{
+    var personelMi = User.PersonelMi();
+    var uyeMi = User.IsInRole(Roller.Uye);
+    ViewData["Title"] = uyeMi ? "Hayvanlarım" : "Hasta Kayıtları";
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">@ViewData["Title"]</h1>
+    @if (uyeMi)
+    {
+        <a asp-action="Ekle" class="btn btn-primary">+ Yeni Hayvan</a>
+    }
+</div>
+
+<form asp-action="Index" method="get" class="row g-2 align-items-center mb-3">
+    @if (personelMi)
+    {
+        <div class="col-sm-5 col-lg-4">
+            <input type="search" name="arama" value="@ViewBag.Arama" class="form-control" placeholder="Hayvan adı, sahip adı veya e-posta" />
+        </div>
+    }
+    <div class="col-auto">
+        <select name="tur" asp-items="ViewBag.Turler" class="form-select" onchange="this.form.submit()">
+            <option value="">Tüm türler</option>
+        </select>
+    </div>
+    @if (personelMi)
+    {
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-primary">Ara</button>
+        </div>
+    }
+</form>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        @(uyeMi ? "Henüz evcil hayvan eklemediniz. Randevu alabilmek için önce hayvanınızı ekleyin." : "Gösterilecek kayıt yok.")
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var hayvan in Model)
+        {
+            // Bu hayvanın gecikmiş veya 30 gün içinde yaklaşan dozu var mı?
+            var uyariSayisi = hayvan.AsiKayitlari
+                .Select(a => AsiTakvimi.Durum(a, hayvan.AsiKayitlari, bugun))
+                .Count(d => d.Renk is "danger" or "warning");
+
+            <div class="col-sm-6 col-lg-4 col-xl-3">
+                <div class="card h-100 shadow-sm">
+                    @if (hayvan.FotografYolu is not null)
+                    {
+                        <img src="@hayvan.FotografYolu" alt="@hayvan.Ad" class="card-img-top" style="height: 180px; object-fit: cover" />
+                    }
+                    else
+                    {
+                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center text-muted" style="height: 180px; font-size: 3rem">🐾</div>
+                    }
+                    <div class="card-body">
+                        <h2 class="h5 mb-1">@hayvan.Ad</h2>
+                        <div class="text-muted small">@hayvan.Tur@(hayvan.Irk is null ? "" : $" · {hayvan.Irk}") · @Bicim.Yas(hayvan.DogumTarihi)</div>
+                        @if (personelMi)
+                        {
+                            <div class="small mt-1">Sahibi: @hayvan.Sahip.AdSoyad</div>
+                        }
+                        @if (uyariSayisi > 0)
+                        {
+                            <span class="badge text-bg-warning mt-2">@uyariSayisi aşı hatırlatması</span>
+                        }
+                        <a asp-action="Detay" asp-route-id="@hayvan.Id" class="stretched-link"></a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
