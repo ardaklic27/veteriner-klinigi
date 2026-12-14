@@ -1,0 +1,86 @@
+@model List<Randevu>
+@{
+    var uyeMi = User.IsInRole(Roller.Uye);
+    var adminMi = User.IsInRole(Roller.Admin);
+    ViewData["Title"] = uyeMi ? "Randevularım" : adminMi ? "Tüm Randevular" : "Hasta Randevularım";
+    var simdi = DateTime.Now;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">@ViewData["Title"]</h1>
+    @if (uyeMi)
+    {
+        <a asp-action="Al" class="btn btn-primary">+ Randevu Al</a>
+    }
+</div>
+
+<form asp-action="Index" method="get" class="row g-2 align-items-center mb-3">
+    @if (ViewBag.HayvanId is int hayvanId)
+    {
+        <input type="hidden" name="hayvanId" value="@hayvanId" />
+    }
+    <div class="col-auto">
+        <select name="durum" asp-items="ViewBag.Durumlar" class="form-select" onchange="this.form.submit()">
+            <option value="">Tüm durumlar</option>
+        </select>
+    </div>
+    @if (ViewBag.HayvanId is int)
+    {
+        <div class="col-auto">
+            <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Hayvan filtresini kaldır</a>
+        </div>
+    }
+</form>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        @(uyeMi ? "Henüz randevunuz yok. \"+ Randevu Al\" ile ilk randevunuzu oluşturabilirsiniz." : "Gösterilecek randevu yok.")
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Tarih / Saat</th>
+                    <th>Hayvan</th>
+                    @if (!uyeMi)
+                    {
+                        <th>Sahibi</th>
+                    }
+                    <th>Hizmet</th>
+                    <th>Veteriner</th>
+                    <th>Durum</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    // Onaylanmadan saati geçen talep: kimse ilgilenmemiş
+                    var suresiGecti = r.Durum == RandevuDurumu.Bekliyor && r.BaslangicZamani <= simdi;
+                    <tr class="@(r.BaslangicZamani < simdi ? "text-muted" : "")">
+                        <td class="text-nowrap">@RandevuGorunum.Zaman(r.BaslangicZamani)<div class="small text-muted">@r.SureDakika dk</div></td>
+                        <td>@r.EvcilHayvan.Ad <span class="small text-muted">(@r.EvcilHayvan.Tur)</span></td>
+                        @if (!uyeMi)
+                        {
+                            <td>@r.EvcilHayvan.Sahip.AdSoyad</td>
+                        }
+                        <td>@r.Hizmet.Ad</td>
+                        <td>@r.Veteriner.AdSoyad</td>
+                        <td>
+                            <span class="badge text-bg-@RandevuGorunum.Renk(r.Durum)">@RandevuGorunum.Metin(r.Durum)</span>
+                            @if (suresiGecti)
+                            {
+                                <span class="badge text-bg-light border">saati geçti</span>
+                            }
+                        </td>
+                        <td class="text-end"><a asp-action="Detay" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">Detay</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

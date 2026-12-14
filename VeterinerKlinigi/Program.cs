@@ -44,6 +44,7 @@ builder.Services.AddScoped<IUzmanlikService, UzmanlikService>();
 builder.Services.AddScoped<IVeterinerService, VeterinerService>();
 builder.Services.AddScoped<IFotografService, FotografService>();
 builder.Services.AddScoped<IEvcilHayvanService, EvcilHayvanService>();
+builder.Services.AddScoped<IRandevuService, RandevuService>();
 
 builder.Services.AddControllersWithViews();
 

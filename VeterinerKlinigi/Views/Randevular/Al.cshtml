@@ -1,0 +1,124 @@
+@model RandevuAlViewModel
+@{
+    ViewData["Title"] = "Randevu Al";
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+    var uygunSaatler = ViewBag.UygunSaatler as List<TimeOnly>;
+    var seciliVeteriner = ViewBag.SeciliVeteriner as Veteriner;
+    var hayvanYok = !((SelectList)ViewBag.Hayvanlar).Any();
+}
+
+<h1 class="h3 mb-3">Randevu Al</h1>
+
+@if (hayvanYok)
+{
+    <div class="alert alert-info">
+        Randevu alabilmek için önce evcil hayvanınızı eklemelisiniz.
+        <a asp-controller="EvcilHayvanlar" asp-action="Ekle" class="alert-link">Hayvan ekle</a>
+    </div>
+    return;
+}
+
+@* Hata yoksa boş kırmızı kutu görünmesin diye yalnızca hata varken gösterilir *@
+@if (!ViewData.ModelState.IsValid)
+{
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+}
+
+@* 1. Bölüm: seçimler. method="get": her değişiklikte sayfa, seçimler adres çubuğunda olacak şekilde yeniden yüklenir. *@
+<form asp-action="Al" method="get" class="card shadow-sm mb-4">
+    <div class="card-body row g-3">
+        <div class="col-md-6">
+            <label for="EvcilHayvanId" class="form-label">1. Evcil hayvan</label>
+            <select id="EvcilHayvanId" name="EvcilHayvanId" asp-items="ViewBag.Hayvanlar" class="form-select">
+                <option value="">Seçin…</option>
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label for="HizmetId" class="form-label">2. Hizmet</label>
+            <select id="HizmetId" name="HizmetId" asp-items="ViewBag.Hizmetler" class="form-select" onchange="this.form.submit()">
+                <option value="">Seçin…</option>
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label for="VeterinerId" class="form-label">3. Veteriner</label>
+            <select id="VeterinerId" name="VeterinerId" asp-items="ViewBag.Veterinerler" class="form-select" onchange="this.form.submit()"
+                    disabled="@(Model.HizmetId is null)">
+                <option value="">@(Model.HizmetId is null ? "Önce hizmet seçin" : "Seçin…")</option>
+            </select>
+            @if (Model.HizmetId is not null && !((SelectList)ViewBag.Veterinerler).Any())
+            {
+                <div class="form-text text-danger">Bu hizmeti veren veteriner yok.</div>
+            }
+        </div>
+        <div class="col-md-6">
+            <label for="Tarih" class="form-label">4. Tarih</label>
+            <input id="Tarih" name="Tarih" type="date" class="form-control" onchange="this.form.submit()"
+                   value="@Model.Tarih?.ToString("yyyy-MM-dd")"
+                   min="@bugun.ToString("yyyy-MM-dd")" max="@bugun.AddDays(60).ToString("yyyy-MM-dd")" />
+        </div>
+
+        @if (seciliVeteriner is not null)
+        {
+            <div class="col-12 small text-muted">
+                <strong>@seciliVeteriner.AdSoyad</strong> çalışma saatleri:
+                @if (!seciliVeteriner.Musaitlikler.Any())
+                {
+                    <span>henüz tanımlanmamış.</span>
+                }
+                @foreach (var m in seciliVeteriner.Musaitlikler)
+                {
+                    <span class="badge text-bg-light border me-1">@Bicim.GunAdi(m.Gun) @Bicim.Saat(m.Baslangic)–@Bicim.Saat(m.Bitis)</span>
+                }
+            </div>
+        }
+
+        <div class="col-12">
+            <button type="submit" class="btn btn-outline-primary">Uygun saatleri göster</button>
+        </div>
+    </div>
+</form>
+
+@* 2. Bölüm: uygun saatler ve onay. Asıl kayıt POST ile yapılır. *@
+@if (uygunSaatler is not null)
+{
+    if (!uygunSaatler.Any())
+    {
+        <div class="alert alert-warning">
+            @Bicim.Tarih(Model.Tarih!.Value) (@Bicim.GunAdi(Model.Tarih.Value.DayOfWeek)) için uygun saat yok. Hekimin çalışma günlerinden birini seçin.
+        </div>
+    }
+    else
+    {
+        <form asp-action="Al" method="post" class="card shadow-sm">
+            <div class="card-body">
+                <input type="hidden" name="EvcilHayvanId" value="@Model.EvcilHayvanId" />
+                <input type="hidden" name="HizmetId" value="@Model.HizmetId" />
+                <input type="hidden" name="VeterinerId" value="@Model.VeterinerId" />
+                <input type="hidden" name="Tarih" value="@Model.Tarih?.ToString("yyyy-MM-dd")" />
+
+                <h2 class="h6 mb-3">5. Saat seçin <span class="text-muted fw-normal">(@Bicim.Tarih(Model.Tarih!.Value) @Bicim.GunAdi(Model.Tarih.Value.DayOfWeek))</span></h2>
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    @foreach (var saat in uygunSaatler)
+                    {
+                        var deger = saat.ToString("HH:mm");
+                        @* btn-check: radio düğmesi Bootstrap ile buton gibi görünür *@
+                        <input type="radio" class="btn-check" name="Saat" id="saat-@deger.Replace(":", "")" value="@deger" required
+                               checked="@(Model.Saat == saat)" />
+                        <label class="btn btn-outline-success" for="saat-@deger.Replace(":", "")">@deger</label>
+                    }
+                </div>
+
+                <div class="mb-3">
+                    <label for="SahipNotu" class="form-label">Notunuz <span class="text-muted">(isteğe bağlı)</span></label>
+                    <textarea id="SahipNotu" name="SahipNotu" class="form-control" rows="2" maxlength="500"
+                              placeholder="Örn: İki gündür iştahsız">@Model.SahipNotu</textarea>
+                </div>
+
+                <button type="submit" class="btn btn-success">Randevu talebi gönder</button>
+                <span class="small text-muted ms-2">Talebiniz veteriner onaylayana kadar "Onay bekliyor" görünür.</span>
+            </div>
+        </form>
+    }
+}
+
+<a asp-action="Index" class="btn btn-outline-secondary mt-3">← Randevularım</a>

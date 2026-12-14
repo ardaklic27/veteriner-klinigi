@@ -30,6 +30,13 @@
                 </table>
                 <a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
                 <a asp-action="Sil" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                <div class="mt-2 d-flex gap-2">
+                    <a asp-controller="Randevular" asp-action="Index" asp-route-hayvanId="@Model.Id" class="btn btn-sm btn-outline-secondary">Randevuları</a>
+                    @if (User.IsInRole(Roller.Uye))
+                    {
+                        <a asp-controller="Randevular" asp-action="Al" asp-route-EvcilHayvanId="@Model.Id" class="btn btn-sm btn-success">Randevu Al</a>
+                    }
+                </div>
             </div>
         </div>
         <a asp-action="Index" class="btn btn-outline-secondary mt-3">← Listeye dön</a>

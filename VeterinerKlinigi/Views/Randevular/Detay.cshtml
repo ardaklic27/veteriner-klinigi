@@ -1,0 +1,125 @@
+@model Randevu
+@{
+    ViewData["Title"] = "Randevu Detayı";
+    var personelMi = User.PersonelMi();
+    var uyeMi = User.IsInRole(Roller.Uye);
+    var simdi = DateTime.Now;
+    var gelecekte = Model.BaslangicZamani > simdi;
+    var bekliyor = Model.Durum == RandevuDurumu.Bekliyor;
+    var onayli = Model.Durum == RandevuDurumu.Onaylandi;
+
+    // Hangi düğmeler görünsün? (Asıl kontrol serviste; burada yalnızca gereksiz düğmeyi gizliyoruz.)
+    var onaylanabilir = personelMi && bekliyor && gelecekte;
+    var reddedilebilir = personelMi && bekliyor;
+    var iptalEdilebilir = uyeMi && (bekliyor || onayli) && gelecekte;
+    var notYazilabilir = personelMi
+        && (onayli || Model.Durum == RandevuDurumu.Tamamlandi)
+        && DateOnly.FromDateTime(Model.BaslangicZamani) <= DateOnly.FromDateTime(simdi);
+}
+
+<div class="d-flex align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Randevu #@Model.Id</h1>
+    <span class="badge fs-6 text-bg-@RandevuGorunum.Renk(Model.Durum)">@RandevuGorunum.Metin(Model.Durum)</span>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <table class="table table-sm mb-3">
+                    <tr><th class="fw-normal text-muted">Tarih / Saat</th><td>@RandevuGorunum.Zaman(Model.BaslangicZamani) – @Model.BitisZamani.ToString("HH:mm")</td></tr>
+                    <tr><th class="fw-normal text-muted">Hayvan</th><td><a asp-controller="EvcilHayvanlar" asp-action="Detay" asp-route-id="@Model.EvcilHayvanId">@Model.EvcilHayvan.Ad</a> <span class="text-muted small">(@Model.EvcilHayvan.Tur)</span></td></tr>
+                    @if (personelMi)
+                    {
+                        <tr><th class="fw-normal text-muted">Sahibi</th><td>@Model.EvcilHayvan.Sahip.AdSoyad<div class="small text-muted">@Model.EvcilHayvan.Sahip.Email</div></td></tr>
+                    }
+                    <tr><th class="fw-normal text-muted">Hizmet</th><td>@Model.Hizmet.Ad <span class="text-muted small">(@Model.SureDakika dk)</span></td></tr>
+                    <tr><th class="fw-normal text-muted">Ücret</th><td>@Bicim.Para(Model.Ucret)</td></tr>
+                    <tr><th class="fw-normal text-muted">Veteriner</th><td>@Model.Veteriner.AdSoyad</td></tr>
+                    <tr><th class="fw-normal text-muted">Klinik</th><td>@Model.Veteriner.Klinik.Ad<div class="small text-muted">@Model.Veteriner.Klinik.Adres</div></td></tr>
+                    <tr><th class="fw-normal text-muted">Sahibin notu</th><td>@(Model.SahipNotu ?? "-")</td></tr>
+                    <tr><th class="fw-normal text-muted">Talep tarihi</th><td class="small">@RandevuGorunum.Zaman(Model.OlusturmaTarihi)</td></tr>
+                </table>
+
+                <div class="d-flex flex-wrap gap-2">
+                    @if (onaylanabilir)
+                    {
+                        <form asp-action="Onayla" asp-route-id="@Model.Id" method="post">
+                            <button type="submit" class="btn btn-primary">Onayla</button>
+                        </form>
+                    }
+                    @if (reddedilebilir)
+                    {
+                        <form asp-action="Reddet" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Randevu reddedilsin mi?')">
+                            <button type="submit" class="btn btn-outline-danger">Reddet</button>
+                        </form>
+                    }
+                    @if (iptalEdilebilir)
+                    {
+                        <form asp-action="IptalEt" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Randevu iptal edilsin mi?')">
+                            <button type="submit" class="btn btn-outline-danger">Randevuyu iptal et</button>
+                        </form>
+                    }
+                </div>
+                @if (bekliyor && !gelecekte)
+                {
+                    <div class="alert alert-light border small mt-3 mb-0">Bu talep saati geçtiği için artık onaylanamaz.</div>
+                }
+            </div>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary mt-3">← Randevulara dön</a>
+    </div>
+
+    <div class="col-lg-7">
+        <h2 class="h5 mb-3">Muayene Notu</h2>
+
+        @if (notYazilabilir)
+        {
+            var not = Model.MuayeneNotu;
+            <form asp-action="MuayeneNotu" asp-route-id="@Model.Id" method="post" class="card shadow-sm">
+                <div class="card-body">
+                    <input type="hidden" name="RandevuId" value="@Model.Id" />
+                    <div class="mb-3">
+                        <label for="Teshis" class="form-label">Teşhis</label>
+                        <textarea id="Teshis" name="Teshis" class="form-control" rows="2" maxlength="1000" required>@not?.Teshis</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="Tedavi" class="form-label">Uygulanan tedavi <span class="text-muted">(isteğe bağlı)</span></label>
+                        <textarea id="Tedavi" name="Tedavi" class="form-control" rows="2" maxlength="1000">@not?.Tedavi</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="Notlar" class="form-label">Ek notlar <span class="text-muted">(isteğe bağlı)</span></label>
+                        <textarea id="Notlar" name="Notlar" class="form-control" rows="3" maxlength="2000">@not?.Notlar</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-success">@(not is null ? "Kaydet ve randevuyu tamamla" : "Notu güncelle")</button>
+                </div>
+            </form>
+        }
+        else if (Model.MuayeneNotu is not null)
+        {
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h3 class="h6 text-muted mb-1">Teşhis</h3>
+                    <p>@Model.MuayeneNotu.Teshis</p>
+                    <h3 class="h6 text-muted mb-1">Uygulanan tedavi</h3>
+                    <p>@(Model.MuayeneNotu.Tedavi ?? "-")</p>
+                    <h3 class="h6 text-muted mb-1">Ek notlar</h3>
+                    <p class="mb-0">@(Model.MuayeneNotu.Notlar ?? "-")</p>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info">
+                @if (personelMi && onayli)
+                {
+                    @:Muayene notu randevu günü yazılabilir.
+                }
+                else
+                {
+                    @:Henüz muayene notu yok. Not, muayeneden sonra veteriner tarafından yazılır.
+                }
+            </div>
+        }
+    </div>
+</div>
