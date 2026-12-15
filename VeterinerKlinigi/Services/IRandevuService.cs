@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using VeterinerKlinigi.Models.Dtos;
 using VeterinerKlinigi.Models.Entities;
 using VeterinerKlinigi.Models.Enums;
 
@@ -20,4 +21,7 @@ public interface IRandevuService
     Task<IslemSonucu> IptalEtAsync(int id, ClaimsPrincipal kullanici);
 
     Task<IslemSonucu> MuayeneNotuKaydetAsync(MuayeneNotu not, ClaimsPrincipal kullanici);
+
+    // 8. gün: tamamlanan randevulardan hizmet bazlı ciro (yalnızca admin çağırır, controller'da [Authorize(Roles = "Admin")])
+    Task<CiroRaporuDto> HizmetBazliCiroAsync(DateOnly? baslangic, DateOnly? bitis);
 }

@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using VeterinerKlinigi.Models.Dtos;
 using VeterinerKlinigi.Models.Entities;
 
 namespace VeterinerKlinigi.Services;
@@ -17,4 +18,6 @@ public interface IEvcilHayvanService
     Task<IslemSonucu> AsiEkleAsync(AsiKaydi asi, ClaimsPrincipal kullanici);
     Task<IslemSonucu> AsiGuncelleAsync(AsiKaydi asi, ClaimsPrincipal kullanici);
     Task<IslemSonucu> AsiSilAsync(int hayvanId, int asiId, ClaimsPrincipal kullanici);
+        // 8. gün: sonraki dozu gecikmiş ya da önümüzdeki "gunSayisi" gün içinde olan aşılar
+    Task<List<AsiTakvimiDto>> AsiTakvimiAsync(ClaimsPrincipal kullanici, int gunSayisi, int? evcilHayvanId = null);
 }

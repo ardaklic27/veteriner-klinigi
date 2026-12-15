@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Constants;
 using VeterinerKlinigi.Data;
 using VeterinerKlinigi.Helpers;
+using VeterinerKlinigi.Models.Dtos;
 using VeterinerKlinigi.Models.Entities;
 using VeterinerKlinigi.Models.Enums;
 
@@ -223,13 +224,13 @@ public class RandevuService : IRandevuService
 
         if (hayvan is null)
         {
-            return IslemSonucu.Basarisiz("Evcil hayvan bulunamadı.");
+            return IslemSonucu.Bulunamadi("Evcil hayvan bulunamadı.");
         }
 
         var hizmet = await _db.Hizmetler.FirstOrDefaultAsync(h => h.Id == randevu.HizmetId);
         if (hizmet is null)
         {
-            return IslemSonucu.Basarisiz("Hizmet bulunamadı.");
+            return IslemSonucu.Bulunamadi("Hizmet bulunamadı.");
         }
 
         var hekimBuHizmetiVeriyor = await _db.Veterinerler
@@ -252,7 +253,7 @@ public class RandevuService : IRandevuService
 
         if (!uygunSaatler.Contains(saat))
         {
-            return IslemSonucu.Basarisiz(
+            return IslemSonucu.Cakisma(
                 $"{Bicim.Tarih(tarih)} {Bicim.Saat(saat)} artık uygun değil. Başka bir randevu alınmış olabilir, lütfen listeden yeni bir saat seçin.");
         }
 
@@ -268,7 +269,7 @@ public class RandevuService : IRandevuService
 
         if (hayvaninGunlukRandevulari.Any(r => randevu.BaslangicZamani < r.BitisZamani && r.BaslangicZamani < bitis))
         {
-            return IslemSonucu.Basarisiz($"{hayvan.Ad} için bu saatlerde başka bir randevu var.");
+            return IslemSonucu.Cakisma($"{hayvan.Ad} için bu saatlerde başka bir randevu var.");
         }
 
         // Süre ve ücret hizmetten KOPYALANIR. Admin yarın fiyatı değiştirse bile bu randevunun ücreti değişmez.
@@ -304,22 +305,22 @@ public class RandevuService : IRandevuService
         var randevu = await ErisilebilirRandevular(kullanici).FirstOrDefaultAsync(r => r.Id == id);
         if (randevu is null)
         {
-            return IslemSonucu.Basarisiz("Randevu bulunamadı.");
+            return IslemSonucu.Bulunamadi("Randevu bulunamadı.");
         }
 
         if (!kullanici.PersonelMi())
         {
-            return IslemSonucu.Basarisiz("Randevuyu yalnızca veteriner veya admin onaylayabilir.");
+            return IslemSonucu.Yasak("Randevuyu yalnızca veteriner veya admin onaylayabilir.");
         }
 
         if (randevu.Durum != RandevuDurumu.Bekliyor)
         {
-            return IslemSonucu.Basarisiz("Yalnızca bekleyen randevular onaylanabilir.");
+            return IslemSonucu.Cakisma("Yalnızca bekleyen randevular onaylanabilir.");
         }
 
         if (randevu.BaslangicZamani <= DateTime.Now)
         {
-            return IslemSonucu.Basarisiz("Saati geçmiş bir randevu onaylanamaz.");
+            return IslemSonucu.Cakisma("Saati geçmiş bir randevu onaylanamaz.");
         }
 
         randevu.Durum = RandevuDurumu.Onaylandi;
@@ -332,17 +333,17 @@ public class RandevuService : IRandevuService
         var randevu = await ErisilebilirRandevular(kullanici).FirstOrDefaultAsync(r => r.Id == id);
         if (randevu is null)
         {
-            return IslemSonucu.Basarisiz("Randevu bulunamadı.");
+            return IslemSonucu.Bulunamadi("Randevu bulunamadı.");
         }
 
         if (!kullanici.PersonelMi())
         {
-            return IslemSonucu.Basarisiz("Randevuyu yalnızca veteriner veya admin reddedebilir.");
+            return IslemSonucu.Yasak("Randevuyu yalnızca veteriner veya admin reddedebilir.");
         }
 
         if (randevu.Durum != RandevuDurumu.Bekliyor)
         {
-            return IslemSonucu.Basarisiz("Yalnızca bekleyen randevular reddedilebilir.");
+            return IslemSonucu.Cakisma("Yalnızca bekleyen randevular reddedilebilir.");
         }
 
         randevu.Durum = RandevuDurumu.Reddedildi; // Saat boşalır, başka biri alabilir
@@ -355,22 +356,22 @@ public class RandevuService : IRandevuService
         var randevu = await ErisilebilirRandevular(kullanici).FirstOrDefaultAsync(r => r.Id == id);
         if (randevu is null)
         {
-            return IslemSonucu.Basarisiz("Randevu bulunamadı.");
+            return IslemSonucu.Bulunamadi("Randevu bulunamadı.");
         }
 
         if (kullanici.PersonelMi())
         {
-            return IslemSonucu.Basarisiz("Randevuyu yalnızca hayvan sahibi iptal edebilir. Personel bekleyen randevuyu reddedebilir.");
+            return IslemSonucu.Yasak("Randevuyu yalnızca hayvan sahibi iptal edebilir. Personel bekleyen randevuyu reddedebilir.");
         }
 
         if (randevu.Durum != RandevuDurumu.Bekliyor && randevu.Durum != RandevuDurumu.Onaylandi)
         {
-            return IslemSonucu.Basarisiz("Yalnızca bekleyen veya onaylanmış randevular iptal edilebilir.");
+            return IslemSonucu.Cakisma("Yalnızca bekleyen veya onaylanmış randevular iptal edilebilir.");
         }
 
         if (randevu.BaslangicZamani <= DateTime.Now)
         {
-            return IslemSonucu.Basarisiz("Saati geçmiş bir randevu iptal edilemez.");
+            return IslemSonucu.Cakisma("Saati geçmiş bir randevu iptal edilemez.");
         }
 
         randevu.Durum = RandevuDurumu.IptalEdildi; // Saat boşalır, başka biri alabilir
@@ -382,7 +383,7 @@ public class RandevuService : IRandevuService
     {
         if (!kullanici.PersonelMi())
         {
-            return IslemSonucu.Basarisiz("Muayene notunu yalnızca veteriner veya admin yazabilir.");
+            return IslemSonucu.Yasak("Muayene notunu yalnızca veteriner veya admin yazabilir.");
         }
 
         var randevu = await ErisilebilirRandevular(kullanici)
@@ -391,17 +392,17 @@ public class RandevuService : IRandevuService
 
         if (randevu is null)
         {
-            return IslemSonucu.Basarisiz("Randevu bulunamadı.");
+            return IslemSonucu.Bulunamadi("Randevu bulunamadı.");
         }
 
         if (randevu.Durum != RandevuDurumu.Onaylandi && randevu.Durum != RandevuDurumu.Tamamlandi)
         {
-            return IslemSonucu.Basarisiz("Muayene notu yalnızca onaylanmış randevulara yazılabilir.");
+            return IslemSonucu.Cakisma("Muayene notu yalnızca onaylanmış randevulara yazılabilir.");
         }
 
         if (DateOnly.FromDateTime(randevu.BaslangicZamani) > DateOnly.FromDateTime(DateTime.Today))
         {
-            return IslemSonucu.Basarisiz("Muayene notu randevu günü geldiğinde yazılabilir.");
+            return IslemSonucu.Cakisma("Muayene notu randevu günü geldiğinde yazılabilir.");
         }
 
         if (randevu.MuayeneNotu is null)
@@ -417,5 +418,52 @@ public class RandevuService : IRandevuService
         randevu.Durum = RandevuDurumu.Tamamlandi; // Muayene yapıldı
         await _db.SaveChangesAsync();
         return IslemSonucu.Tamam();
+    }
+
+    // ---------- 8. gün: Hizmet bazlı ciro raporu ----------
+    // Yalnızca TAMAMLANAN randevular ciroya girer (bekleyen, reddedilen, iptal edilen para getirmez).
+    // Ücret randevuya kopyalandığı için (7. gün) hizmetin fiyatı sonradan değişse de rapor doğru kalır.
+    public async Task<CiroRaporuDto> HizmetBazliCiroAsync(DateOnly? baslangic, DateOnly? bitis)
+    {
+        var sorgu = _db.Randevular
+            .Where(r => r.Durum == RandevuDurumu.Tamamlandi);
+
+        if (baslangic.HasValue)
+        {
+            var bas = baslangic.Value.ToDateTime(TimeOnly.MinValue);
+            sorgu = sorgu.Where(r => r.BaslangicZamani >= bas);
+        }
+
+        if (bitis.HasValue)
+        {
+            // Bitiş günü dahil: 31.12 ise 01.01 00:00'dan önceki her şey
+            var bit = bitis.Value.AddDays(1).ToDateTime(TimeOnly.MinValue);
+            sorgu = sorgu.Where(r => r.BaslangicZamani < bit);
+        }
+
+        // GROUP BY: aynı hizmetin randevuları bir grupta toplanır, her grup için sayı / toplam / ortalama hesaplanır.
+        // Bu sorgunun tamamı SQL'de çalışır (2. günde decimal'i double sakladığımız için SQLite SUM yapabiliyor).
+        var satirlar = await sorgu
+            .GroupBy(r => new { r.HizmetId, r.Hizmet.Ad })
+            .Select(g => new HizmetCiroDto(
+                g.Key.HizmetId,
+                g.Key.Ad,
+                g.Count(),
+                g.Sum(r => r.Ucret),
+                g.Average(r => r.Ucret)))
+            .ToListAsync();
+
+        // En çok kazandıran hizmet en üstte. Ortalama kuruşa yuvarlanır.
+        satirlar = satirlar
+            .OrderByDescending(s => s.ToplamCiro)
+            .Select(s => s with { OrtalamaUcret = Math.Round(s.OrtalamaUcret, 2) })
+            .ToList();
+
+        return new CiroRaporuDto(
+            baslangic,
+            bitis,
+            satirlar.Sum(s => s.RandevuSayisi),
+            satirlar.Sum(s => s.ToplamCiro),
+            satirlar);
     }
 }

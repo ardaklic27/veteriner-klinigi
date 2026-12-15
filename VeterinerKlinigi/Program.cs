@@ -1,4 +1,7 @@
 using System.Globalization;
+using System.Text.Encodings.Web;
+using System.Text.Json.Serialization;
+using System.Text.Unicode;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
@@ -34,6 +37,34 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LoginPath = "/Hesap/Giris";
     options.LogoutPath = "/Hesap/Cikis";
     options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
+
+    // REST API (8. gün): /api ile başlayan isteklerde giriş sayfasına YÖNLENDİRME (302) yapma,
+    // doğrudan 401 (giriş yok) veya 403 (yetki yok) dön. Bir program HTML giriş sayfasıyla ne yapacağını bilemez.
+    options.Events.OnRedirectToLogin = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api"))
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        }
+        else
+        {
+            context.Response.Redirect(context.RedirectUri);
+        }
+        return Task.CompletedTask;
+    };
+
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api"))
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        }
+        else
+        {
+            context.Response.Redirect(context.RedirectUri);
+        }
+        return Task.CompletedTask;
+    };
 });
 
 // Servis katmanı: iş kuralları burada. MVC, REST API ve MCP aynı servisleri kullanır.
@@ -46,7 +77,14 @@ builder.Services.AddScoped<IFotografService, FotografService>();
 builder.Services.AddScoped<IEvcilHayvanService, EvcilHayvanService>();
 builder.Services.AddScoped<IRandevuService, RandevuService>();
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews()
+    .AddJsonOptions(options =>
+    {
+        // Enum'lar JSON'da sayı değil metin: "durum": "Bekliyor" (0 değil)
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+        // Türkçe harfler olduğu gibi yazılsın: "Kısırlaştırma" ("K\u0131s\u0131rla..." değil)
+        options.JsonSerializerOptions.Encoder = JavaScriptEncoder.Create(UnicodeRanges.All);
+    });
 
 var app = builder.Build();
 

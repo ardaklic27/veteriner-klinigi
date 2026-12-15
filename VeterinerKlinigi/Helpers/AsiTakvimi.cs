@@ -15,13 +15,7 @@ public static class AsiTakvimi
             return ("Tek doz", "secondary");
         }
 
-        // Aynı aşı daha sonra tekrar yapıldıysa bu kaydın hatırlatması artık geçersizdir
-        var yenilendi = tumKayitlar.Any(diger =>
-            diger.Id != asi.Id &&
-            diger.YapildigiTarih > asi.YapildigiTarih &&
-            Bicim.AyniMetin(diger.AsiAdi, asi.AsiAdi));
-
-        if (yenilendi)
+        if (Yenilendi(asi, tumKayitlar))
         {
             return ("Yenilendi", "secondary");
         }
@@ -39,5 +33,16 @@ public static class AsiTakvimi
         }
 
         return ("Zamanı var", "success");
+    }
+
+    // Aynı aşı daha sonra tekrar yapıldıysa bu kaydın hatırlatması artık geçersizdir.
+    // (8. gün: Durum'un içinden ayrı metoda alındı, API'deki aşı takvimi de kullanıyor.)
+    public static bool Yenilendi(AsiKaydi asi, IEnumerable<AsiKaydi> tumKayitlar)
+    {
+        return tumKayitlar.Any(diger =>
+            diger.Id != asi.Id &&
+            diger.EvcilHayvanId == asi.EvcilHayvanId &&
+            diger.YapildigiTarih > asi.YapildigiTarih &&
+            Bicim.AyniMetin(diger.AsiAdi, asi.AsiAdi));
     }
 }

@@ -18,7 +18,7 @@ public class VeterinerService : IVeterinerService
         _userManager = userManager;
     }
 
-    public async Task<List<Veteriner>> TumunuGetirAsync(int? klinikId = null, int? uzmanlikId = null)
+    public async Task<List<Veteriner>> TumunuGetirAsync(int? klinikId = null, int? uzmanlikId = null, int? hizmetId = null)
     {
         var sorgu = _db.Veterinerler
             .Include(v => v.Klinik)
@@ -37,6 +37,12 @@ public class VeterinerService : IVeterinerService
         {
             // Çoka çok ilişkide filtre: uzmanlıkları arasında bu uzmanlık olan hekimler
             sorgu = sorgu.Where(v => v.Uzmanliklar.Any(u => u.Id == uzmanlikId.Value));
+        }
+
+        if (hizmetId.HasValue)
+        {
+            // 8. gün (API): bu hizmeti verebilen hekimler
+            sorgu = sorgu.Where(v => v.Hizmetler.Any(h => h.Id == hizmetId.Value));
         }
 
         return await sorgu

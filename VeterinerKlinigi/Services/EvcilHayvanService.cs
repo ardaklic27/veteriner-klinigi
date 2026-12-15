@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Constants;
 using VeterinerKlinigi.Data;
+using VeterinerKlinigi.Models.Dtos;
 using VeterinerKlinigi.Helpers;
 using VeterinerKlinigi.Models.Entities;
 
@@ -269,7 +270,50 @@ public class EvcilHayvanService : IEvcilHayvanService
         await _db.SaveChangesAsync();
         return IslemSonucu.Tamam();
     }
+    // ---------- 8. gün: Aşı takvimi ----------
+    // Sonraki dozu GECİKMİŞ ya da önümüzdeki "gunSayisi" gün içinde olan aşılar, tarihe göre sıralı.
+    // Üye yalnızca kendi hayvanlarını, personel bütün hayvanları görür (yine ErisilebilirHayvanlar).
+    public async Task<List<AsiTakvimiDto>> AsiTakvimiAsync(ClaimsPrincipal kullanici, int gunSayisi, int? evcilHayvanId = null)
+    {
+        var hayvanlar = ErisilebilirHayvanlar(kullanici);
 
+        if (evcilHayvanId.HasValue)
+        {
+            hayvanlar = hayvanlar.Where(h => h.Id == evcilHayvanId.Value);
+        }
+
+        // SelectMany: "bu hayvanların bütün aşı kayıtları" (hayvan başına bir liste → tek düz liste)
+        var kayitlar = await hayvanlar
+            .SelectMany(h => h.AsiKayitlari)
+            .Include(a => a.EvcilHayvan)
+            .AsNoTracking()
+            .ToListAsync();
+
+        var bugun = DateOnly.FromDateTime(DateTime.Today);
+        var sinir = bugun.AddDays(gunSayisi);
+
+        // "Yenilendi" kontrolü aşı adlarını Türkçe kurala göre karşılaştırır (Bicim.AyniMetin),
+        // SQLite bunu yapamadığı için bu kısım bellekte (C# LINQ) çalışır.
+        return kayitlar
+            .Where(a => a.SonrakiDozTarihi is not null && a.SonrakiDozTarihi.Value <= sinir) // gecikmiş olanlar da dahil
+            .Where(a => !AsiTakvimi.Yenilendi(a, kayitlar))                                   // aynı aşı sonradan yapıldıysa gösterme
+            .OrderBy(a => a.SonrakiDozTarihi)
+            .ThenBy(a => a.EvcilHayvan.Ad)
+            .Select(a =>
+            {
+                var kalanGun = a.SonrakiDozTarihi!.Value.DayNumber - bugun.DayNumber;
+                return new AsiTakvimiDto(
+                    a.EvcilHayvanId,
+                    a.EvcilHayvan.Ad,
+                    a.AsiAdi,
+                    a.YapildigiTarih,
+                    a.SonrakiDozTarihi.Value,
+                    kalanGun,
+                    kalanGun < 0,
+                    AsiTakvimi.Durum(a, kayitlar, bugun).Metin);
+            })
+            .ToList();
+    }
     private static IslemSonucu HayvanKurallariniKontrolEt(EvcilHayvan hayvan)
     {
         var bugun = DateOnly.FromDateTime(DateTime.Today);
