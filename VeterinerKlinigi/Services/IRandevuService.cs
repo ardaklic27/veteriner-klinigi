@@ -14,6 +14,9 @@ public interface IRandevuService
 
     Task<List<Veteriner>> HizmetiVerenVeterinerlerAsync(int hizmetId);
     Task<List<TimeOnly>> UygunSaatleriGetirAsync(int veterinerId, int hizmetId, DateOnly tarih);
+
+    // 9. gün: bu hizmeti veren ve o gün boş saati olan hekimler (REST API ve MCP aracı uygun_saatler ortak kullanır)
+    Task<List<UygunVeterinerDto>> UygunVeterinerleriGetirAsync(int hizmetId, DateOnly tarih, int? veterinerId = null);
     Task<IslemSonucu> OlusturAsync(Randevu randevu, ClaimsPrincipal kullanici);
 
     Task<IslemSonucu> OnaylaAsync(int id, ClaimsPrincipal kullanici);

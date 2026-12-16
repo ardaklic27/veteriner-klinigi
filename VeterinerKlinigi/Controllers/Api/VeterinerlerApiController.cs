@@ -65,20 +65,8 @@ public class VeterinerlerApiController : ControllerBase
             return NotFound(); // 404: böyle bir hizmet yok
         }
 
-        var sonuc = new List<UygunVeterinerDto>();
-
-        // Her hekim için 7. gündeki UygunSaatleriGetirAsync çağrılır: çakışma kuralları yine tek yerde.
-        foreach (var veteriner in await _randevuService.HizmetiVerenVeterinerlerAsync(hizmetId.Value))
-        {
-            var saatler = await _randevuService.UygunSaatleriGetirAsync(veteriner.Id, hizmetId.Value, tarih!.Value);
-            if (saatler.Count > 0)
-            {
-                sonuc.Add(new UygunVeterinerDto(veteriner.Id, veteriner.AdSoyad, saatler.Count, saatler.Select(Bicim.Saat).ToList()));
-            }
-        }
-
-        // En çok boş saati olan hekim en üstte
-        return sonuc.OrderByDescending(v => v.BosSaatSayisi).ThenBy(v => v.AdSoyad).ToList();
+        // 9. gün: döngü RandevuService'e taşındı, MCP aracı da aynı metodu kullanıyor
+        return await _randevuService.UygunVeterinerleriGetirAsync(hizmetId.Value, tarih!.Value);
     }
 
     // GET /api/veterinerler/5/uygun-saatler?tarih=2026-12-16&hizmetId=1

@@ -215,6 +215,31 @@ public class RandevuService : IRandevuService
         return birlesik;
     }
 
+        // 9. gün: TARİHE GÖRE UYGUN HEKİMLER. 8. günde bu döngü API controller'ındaydı; MCP de kullanacağı için servise taşındı.
+    // veterinerId verilirse yalnızca o hekime bakılır.
+    public async Task<List<UygunVeterinerDto>> UygunVeterinerleriGetirAsync(int hizmetId, DateOnly tarih, int? veterinerId = null)
+    {
+        var sonuc = new List<UygunVeterinerDto>();
+
+        foreach (var veteriner in await HizmetiVerenVeterinerlerAsync(hizmetId))
+        {
+            if (veterinerId.HasValue && veteriner.Id != veterinerId.Value)
+            {
+                continue;
+            }
+
+            // Çakışma, çalışma saati, müsaitlik ve geçmiş saat kuralları yine tek yerde: UygunSaatleriGetirAsync
+            var saatler = await UygunSaatleriGetirAsync(veteriner.Id, hizmetId, tarih);
+            if (saatler.Count > 0)
+            {
+                sonuc.Add(new UygunVeterinerDto(veteriner.Id, veteriner.AdSoyad, saatler.Count, saatler.Select(Bicim.Saat).ToList()));
+            }
+        }
+
+        // En çok boş saati olan hekim en üstte
+        return sonuc.OrderByDescending(v => v.BosSaatSayisi).ThenBy(v => v.AdSoyad).ToList();
+    }
+    
     public async Task<IslemSonucu> OlusturAsync(Randevu randevu, ClaimsPrincipal kullanici)
     {
         // Hayvan, giriş yapan üyenin olmalı. Başkasının hayvanının id'si yazılırsa bulunamaz.

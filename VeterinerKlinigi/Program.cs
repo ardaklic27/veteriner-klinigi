@@ -1,11 +1,15 @@
 using System.Globalization;
+using System.Text.Json;
 using System.Text.Encodings.Web;
 using System.Text.Json.Serialization;
 using System.Text.Unicode;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
+using ModelContextProtocol;
+using ModelContextProtocol.AspNetCore;
 using VeterinerKlinigi.Data;
+using VeterinerKlinigi.Mcp;
 using VeterinerKlinigi.Models.Entities;
 using VeterinerKlinigi.Services;
 
@@ -38,6 +42,13 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LogoutPath = "/Hesap/Cikis";
     options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
 
+    // 9. gün: istek "Authorization: Bearer ..." başlığıyla geldiyse (MCP istemcisi, curl) çerez yerine
+    // Bearer anahtarına bakılır. Tarayıcı bu başlığı göndermez, site eskisi gibi çerezle çalışır.
+    options.ForwardDefaultSelector = context =>
+        context.Request.Headers.Authorization.ToString().StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
+            ? IdentityConstants.BearerScheme
+            : null;
+
     // REST API (8. gün): /api ile başlayan isteklerde giriş sayfasına YÖNLENDİRME (302) yapma,
     // doğrudan 401 (giriş yok) veya 403 (yetki yok) dön. Bir program HTML giriş sayfasıyla ne yapacağını bilemez.
     options.Events.OnRedirectToLogin = context =>
@@ -67,6 +78,11 @@ builder.Services.ConfigureApplicationCookie(options =>
     };
 });
 
+// 9. gün: Bearer anahtarı (token) ile giriş. Anahtarı /api/hesap/token verir, süresi 1 saat.
+// Anahtar uygulamanın kendi şifreleme anahtarıyla (Data Protection) imzalanır; depoya gizli bir şey yazılmaz.
+builder.Services.AddAuthentication()
+    .AddBearerToken(IdentityConstants.BearerScheme);
+
 // Servis katmanı: iş kuralları burada. MVC, REST API ve MCP aynı servisleri kullanır.
 // Scoped = her HTTP isteği için bir örnek (DbContext ile aynı ömür).
 builder.Services.AddScoped<IKlinikService, KlinikService>();
@@ -82,9 +98,26 @@ builder.Services.AddControllersWithViews()
     {
         // Enum'lar JSON'da sayı değil metin: "durum": "Bekliyor" (0 değil)
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
-        // Türkçe harfler olduğu gibi yazılsın: "Kısırlaştırma" ("K\u0131s\u0131rla..." değil)
+        // Türkçe harfler olduğu gibi yazılsın: "Kısırlaştırma" ("Kısırla..." değil)
         options.JsonSerializerOptions.Encoder = JavaScriptEncoder.Create(UnicodeRanges.All);
     });
+
+// 9. gün: MCP sunucusu. Yapay zekâ asistanları /mcp adresine bağlanıp KlinikAraclari'ndaki araçları çağırır.
+// AddAuthorizationFilters: araçlardaki [Authorize] / [Authorize(Roles = ...)] etiketleri çalışsın.
+// Yetkisi olmayan kullanıcı o aracı listede hiç görmez, çağırırsa hata alır.
+// McpJsonUtilities.DefaultOptions: SDK'nın kendi ayarları (camelCase vb.), üstüne iki ayar ekliyoruz.
+var mcpJson = new JsonSerializerOptions(McpJsonUtilities.DefaultOptions)
+{
+    Encoder = JavaScriptEncoder.Create(UnicodeRanges.All) // Türkçe harfler olduğu gibi
+};
+mcpJson.Converters.Add(new JsonStringEnumConverter());     // "Bekliyor" (0 değil)
+
+builder.Services.AddMcpServer()
+    // Oturumlu mod: MCP Inspector önce "initialize" ile bağlanır, sonra aynı oturumda araçları ister.
+    // Varsayılan (oturumsuz) modda Inspector'ın güncel sürümü araç listesini boş gösteriyor.
+    .WithHttpTransport(o => o.SessionMode = HttpServerSessionMode.StatefulForInitializeClients)
+    .AddAuthorizationFilters()
+    .WithTools<KlinikAraclari>(mcpJson);
 
 var app = builder.Build();
 
@@ -115,6 +148,9 @@ app.UseAuthentication(); // Kimsin?
 app.UseAuthorization();  // Buna yetkin var mı?
 
 app.MapStaticAssets();
+
+// 9. gün: MCP adresi → http://localhost:5172/mcp
+app.MapMcp("/mcp");
 
 app.MapControllerRoute(
     name: "areas",

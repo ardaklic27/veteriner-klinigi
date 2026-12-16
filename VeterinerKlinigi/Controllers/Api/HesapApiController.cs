@@ -38,6 +38,27 @@ public class HesapApiController : ControllerBase
         return Ok(new KullaniciDto(kullanici!.Email!, kullanici.AdSoyad, await _userManager.GetRolesAsync(kullanici)));
     }
 
+        // 9. gün: POST /api/hesap/token   gövde: { "email": "test@test.com", "sifre": "123" }
+    // Çerez yerine "erişim anahtarı" (bearer token) verir. MCP Inspector, Claude gibi istemciler çerez tutmaz;
+    // her istekte "Authorization: Bearer <accessToken>" başlığını gönderirler.
+    // 200 + { "tokenType": "Bearer", "accessToken": "...", "expiresIn": 3600, "refreshToken": "..." } | 401 yanlış şifre
+    [HttpPost("token")]
+    public async Task<IActionResult> Token(GirisDto model)
+    {
+        // Aynı giriş metodu, yalnızca oturum şekli farklı: çerez yerine Bearer.
+        // SignInManager her istek için yeniden oluşur (Scoped), bu ayar yalnızca bu isteği etkiler.
+        _signInManager.AuthenticationScheme = IdentityConstants.BearerScheme;
+
+        var sonuc = await _signInManager.PasswordSignInAsync(model.Email, model.Sifre, isPersistent: false, lockoutOnFailure: false);
+        if (!sonuc.Succeeded)
+        {
+            return Problem(detail: "E-posta veya şifre hatalı.", statusCode: StatusCodes.Status401Unauthorized);
+        }
+
+        // Anahtarı içeren JSON'u Identity zaten yanıta yazdı; bizim ayrıca bir şey dönmemize gerek yok.
+        return new EmptyResult();
+    }
+
     // POST /api/hesap/cikis   → 204 (gövde yok)
     [HttpPost("cikis")]
     public async Task<IActionResult> Cikis()
