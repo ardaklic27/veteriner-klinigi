@@ -1,14 +1,14 @@
 @{
     ViewData["Title"] = "Admin Paneli";
     // Alan: Randevular sayfası Admin alanında değil, ana bölümde (üye, veteriner ve admin aynı sayfayı kullanır)
-    var moduller = new (string Ad, string Controller, string Alan, string Aciklama)[]
+    var moduller = new (string Ikon, string Ad, string Controller, string Alan, string Aciklama)[]
     {
-        ("Klinikler", "Klinikler", "Admin", "Klinik bilgileri ve çalışma saatleri"),
-        ("Hizmetler", "Hizmetler", "Admin", "Muayene, aşı, kısırlaştırma… süre ve ücretleri"),
-        ("Veterinerler", "Veterinerler", "Admin", "Hekimler, uzmanlıkları, verdiği hizmetler ve müsaitlik saatleri"),
-        ("Uzmanlıklar", "Uzmanliklar", "Admin", "Cerrahi, dermatoloji, egzotik hayvanlar…"),
-        ("Randevular", "Randevular", "", "Bütün randevular, onay / red ve muayene notları"),
-        ("Hasta Kayıtları", "EvcilHayvanlar", "", "Bütün evcil hayvanlar ve aşı kayıtları")
+        ("🏥", "Klinikler", "Klinikler", "Admin", "Klinik bilgileri ve çalışma saatleri"),
+        ("🩺", "Hizmetler", "Hizmetler", "Admin", "Muayene, aşı, kısırlaştırma… süre ve ücretleri"),
+        ("👩‍⚕️", "Veterinerler", "Veterinerler", "Admin", "Hekimler, uzmanlıkları, verdiği hizmetler ve müsaitlik saatleri"),
+        ("🎓", "Uzmanlıklar", "Uzmanliklar", "Admin", "Cerrahi, dermatoloji, egzotik hayvanlar…"),
+        ("📅", "Randevular", "Randevular", "", "Bütün randevular, onay / red ve muayene notları"),
+        ("🐾", "Hasta Kayıtları", "EvcilHayvanlar", "", "Bütün evcil hayvanlar ve aşı kayıtları")
     };
 }
 
@@ -20,6 +20,7 @@
         <div class="col-sm-6 col-lg-4">
             <div class="card h-100 shadow-sm">
                 <div class="card-body">
+                    <div class="ikon-kutu">@modul.Ikon</div>
                     <h2 class="h5">@modul.Ad</h2>
                     <p class="text-muted small">@modul.Aciklama</p>
                     <a asp-area="@modul.Alan" asp-controller="@modul.Controller" asp-action="Index" class="btn btn-sm btn-primary stretched-link">Yönet</a>

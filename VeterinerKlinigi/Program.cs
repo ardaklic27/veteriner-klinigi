@@ -8,7 +8,9 @@ using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using ModelContextProtocol;
 using ModelContextProtocol.AspNetCore;
+using VeterinerKlinigi.Asistan;
 using VeterinerKlinigi.Data;
+using VeterinerKlinigi.Helpers;
 using VeterinerKlinigi.Mcp;
 using VeterinerKlinigi.Models.Entities;
 using VeterinerKlinigi.Services;
@@ -34,6 +36,8 @@ builder.Services
         options.User.RequireUniqueEmail = true;
     })
     .AddEntityFrameworkStores<ApplicationDbContext>()
+    // 10. gün: Identity hata mesajları Türkçe ("... adresiyle zaten bir hesap var.")
+    .AddErrorDescriber<TurkceIdentityHatalari>()
     .AddDefaultTokenProviders();
 
 builder.Services.ConfigureApplicationCookie(options =>
@@ -93,6 +97,12 @@ builder.Services.AddScoped<IFotografService, FotografService>();
 builder.Services.AddScoped<IEvcilHayvanService, EvcilHayvanService>();
 builder.Services.AddScoped<IRandevuService, RandevuService>();
 
+// 10. gün: site içi yapay zekâ asistanı (Gemini). Ayarlar appsettings.json'daki "Gemini" bölümünden,
+// API anahtarı ise user-secrets'tan okunur (depoya girmez).
+// AddHttpClient: AsistanService'e hazır bir HttpClient verilir (Gemini'ye istek atmak için).
+builder.Services.Configure<GeminiAyarlari>(builder.Configuration.GetSection("Gemini"));
+builder.Services.AddHttpClient<IAsistanService, AsistanService>(http => http.Timeout = TimeSpan.FromSeconds(60));
+
 builder.Services.AddControllersWithViews()
     .AddJsonOptions(options =>
     {
@@ -138,6 +148,12 @@ app.UseRequestLocalization(new RequestLocalizationOptions
     SupportedCultures = new[] { kultur },
     SupportedUICultures = new[] { kultur }
 });
+
+// 10. gün: 404 gibi gövdesi boş hata yanıtlarında Türkçe hata sayfası (HomeController.Durum).
+// /api ve /mcp hariç: onlar JSON konuşur, HTML sayfa dönmemeli.
+app.UseWhen(
+    istek => !istek.Request.Path.StartsWithSegments("/api") && !istek.Request.Path.StartsWithSegments("/mcp"),
+    dal => dal.UseStatusCodePagesWithReExecute("/Home/Durum/{0}"));
 
 app.UseHttpsRedirection();
 // Çalışırken yüklenen fotoğraflar (wwwroot/uploads) için. MapStaticAssets yalnızca derleme anında var olan dosyaları sunar.

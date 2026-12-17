@@ -1,0 +1,59 @@
+@{
+    ViewData["Title"] = "Asistan";
+    var uyeMi = User.IsInRole(Roller.Uye);
+    // Kullanıcının görebileceği MCP araçları (9. gündeki tablo ile aynı)
+    var araclar = uyeMi ? "uygun_saatler, asi_takvimi, randevu_olustur" : "uygun_saatler, asi_takvimi";
+    // Örnek sorular: kullanıcının rolüne göre (Üye randevu alabilir, personel alamaz)
+    var ornekler = uyeMi
+        ? new[] { "Yarın genel muayene için boş saat var mı?", "Hayvanlarımın yaklaşan aşıları neler?", "Önümüzdeki pazartesi 10:00'a randevu almak istiyorum." }
+        : new[] { "Yarın hangi hekimlerin boş saati var?", "Önümüzdeki 30 günde gecikmiş ya da yaklaşan aşılar hangileri?" };
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="d-flex align-items-center mb-3">
+            <div class="ikon-kutu me-3">🤖</div>
+            <div>
+                <h1 class="h3 mb-0">Klinik Asistanı</h1>
+                <p class="text-muted small mb-0">
+                    Gemini ile çalışır ve sitenin MCP araçlarını kullanır: <code>@araclar</code>
+                </p>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            @* Mesajlar buraya JavaScript ile eklenir. aria-live: ekran okuyucular yeni mesajı okur. *@
+            <div id="mesajlar" class="card-body sohbet" aria-live="polite">
+                <div class="mesaj asistan">
+                    Merhaba @User.Identity?.Name! Boş randevu saatlerini ve aşı takvimini sorabilirsiniz.
+                    @if (uyeMi)
+                    {
+                        <text>Uygun bir saat bulunca randevu talebini de benim üzerimden oluşturabilirsiniz.</text>
+                    }
+                </div>
+            </div>
+
+            <div class="card-footer bg-white">
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    @foreach (var ornek in ornekler)
+                    {
+                        <button type="button" class="btn btn-sm btn-outline-secondary ornek-soru">@ornek</button>
+                    }
+                </div>
+
+                @* Form normal şekilde gönderilmez; JavaScript yakalayıp fetch ile JSON olarak gönderir.
+                   @Html.AntiForgeryToken() gizli bir alan üretir, JavaScript bu değeri başlığa koyar. *@
+                <form id="sohbetFormu" class="d-flex gap-2" autocomplete="off">
+                    @Html.AntiForgeryToken()
+                    <input id="mesajKutusu" class="form-control" maxlength="1000" placeholder="Sorunuzu yazın…" required />
+                    <button id="gonderButonu" type="submit" class="btn btn-primary px-4">Gönder</button>
+                </form>
+                <div class="form-text">Asistan yanlış yapabilir; randevu oluşturmadan önce size bilgileri sorar.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/asistan.js" asp-append-version="true"></script>
+}

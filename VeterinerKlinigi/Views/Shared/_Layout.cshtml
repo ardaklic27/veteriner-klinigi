@@ -10,59 +10,68 @@
     <link rel="stylesheet" href="~/VeterinerKlinigi.styles.css" asp-append-version="true" />
 </head>
 <body>
+    @{
+        // Hangi menü bağlantısı "aktif" görünsün? Şu anki sayfanın controller adına bakıyoruz.
+        var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+        string Aktif(string ad) => controller == ad ? "aktif" : "";
+    }
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Veteriner Kliniği</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Menüyü aç/kapat">
+        @* navbar-dark: yazılar beyaz; navbar-klinik: site.css'teki turkuaz arka plan *@
+        <nav class="navbar navbar-expand-lg navbar-dark navbar-klinik shadow-sm mb-4">
+            <div class="container">
+                <a class="navbar-brand fw-bold" asp-area="" asp-controller="Home" asp-action="Index">🐾 Veteriner Kliniği</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#anaMenu"
+                        aria-controls="anaMenu" aria-expanded="false" aria-label="Menüyü aç/kapat">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                <div class="collapse navbar-collapse" id="anaMenu">
+                    <ul class="navbar-nav me-auto">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+                            <a class="nav-link @Aktif("Home")" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
-                        </li>
+                        @* Giriş yapan kullanıcının rolüne göre değişen bağlantılar *@
+                        <partial name="_MenuPartial" />
                     </ul>
                     <partial name="_LoginPartial" />
                 </div>
             </div>
         </nav>
     </header>
- 
+
     <div class="container">
-        <main role="main" class="pb-3">
+        <main role="main" class="pb-4">
+            @* Controller'ların TempData ile gönderdiği tek seferlik mesajlar *@
             @if (TempData["Basari"] is string basari)
             {
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
-                    @basari
+                <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+                    ✅ @basari
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
                 </div>
             }
             @if (TempData["Hata"] is string hata)
             {
-                <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                    @hata
+                <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+                    ⚠️ @hata
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
                 </div>
             }
             @RenderBody()
         </main>
     </div>
- 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - Veteriner Kliniği Randevu ve Hasta Takip Sistemi - <a asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
+
+    <footer class="footer border-top bg-white text-muted">
+        <div class="container d-flex flex-wrap justify-content-between gap-2">
+            <span>&copy; 2026 Veteriner Kliniği Randevu ve Hasta Takip Sistemi</span>
+            <span>
+                Arda Kılıç · b241210072 ·
+                <a asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
+            </span>
         </div>
     </footer>
- 
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
- 

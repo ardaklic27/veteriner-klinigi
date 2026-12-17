@@ -298,7 +298,7 @@ public class VeterinerService : IVeterinerService
         var sonuc = await _userManager.CreateAsync(kullanici, sifre);
         if (!sonuc.Succeeded)
         {
-            return (null, string.Join(" ", sonuc.Errors.Select(e => e.Description)));
+            return (null, string.Join(" ", sonuc.Errors.Select(e => e.Description).Distinct()));
         }
 
         await _userManager.AddToRoleAsync(kullanici, Roller.Veteriner);

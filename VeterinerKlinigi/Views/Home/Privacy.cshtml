@@ -1,6 +1,16 @@
 ﻿@{
-    ViewData["Title"] = "Privacy Policy";
+    ViewData["Title"] = "Gizlilik";
 }
-<h1>@ViewData["Title"]</h1>
+<h1 class="h3 mb-3">Gizlilik</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<div class="card shadow-sm">
+    <div class="card-body">
+        <p>Bu uygulama bir ders projesidir (Sakarya Üniversitesi, Web Programlama).</p>
+        <ul class="mb-0">
+            <li>Kayıt sırasında yalnızca ad soyad, e-posta ve isteğe bağlı telefon bilgisi alınır.</li>
+            <li>Şifreler veritabanında açık metin olarak değil, ASP.NET Core Identity ile <strong>özetlenmiş (hash)</strong> olarak saklanır.</li>
+            <li>Üyeler yalnızca kendi evcil hayvanlarını ve randevularını görebilir.</li>
+            <li>Veriler yalnızca bu uygulamanın SQLite veritabanında tutulur, üçüncü kişilerle paylaşılmaz.</li>
+        </ul>
+    </div>
+</div>

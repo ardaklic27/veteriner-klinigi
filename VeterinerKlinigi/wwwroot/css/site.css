@@ -1,31 +1,317 @@
+/* ============================================================
+   Veteriner Kliniği teması (10. gün)
+   Bootstrap 5'in kendi renk değişkenlerini (--bs-...) eziyoruz.
+   Böylece btn-primary, text-primary, link renkleri vb. tek yerden değişir.
+   ============================================================ */
+:root {
+  --klinik-ana: #0f766e;        /* koyu turkuaz: ana renk */
+  --klinik-ana-koyu: #115e59;
+  --klinik-acik: #ccfbf1;       /* açık turkuaz: arka plan vurguları */
+  --bs-primary: var(--klinik-ana);
+  --bs-primary-rgb: 15, 118, 110;
+  --bs-link-color: var(--klinik-ana);
+  --bs-link-color-rgb: 15, 118, 110;
+  --bs-link-hover-color: var(--klinik-ana-koyu);
+  --bs-link-hover-color-rgb: 17, 94, 89;
+  --bs-body-bg: #f6faf9;
+  /* Yeşil (success) butonlar da temaya uysun: tamamen farklı bir yeşil yerine turkuaza yakın yeşil */
+  --bs-success: #0d9488;
+  --bs-success-rgb: 13, 148, 136;
+  /* Yuvarlak hatlı, "sevimli" yazı tipi: Mac'te Safari'nin yuvarlak sistem fontu, yoksa normal sistem fontu */
+  --bs-body-font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --bs-border-radius: .6rem;
+  --bs-border-radius-sm: .45rem;
+  --bs-border-radius-lg: .9rem;
+}
+
 html {
-  font-size: 14px;
-}
-
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
+  font-size: 15px;
   position: relative;
   min-height: 100%;
 }
 
+@media (min-width: 768px) {
+  html { font-size: 16px; }
+}
+
 body {
-  margin-bottom: 60px;
+  margin-bottom: 80px; /* alt bilgi (footer) içeriğin üstüne binmesin */
+  /* Arka planda çok soluk pati izleri (SVG resim, ayrı dosya gerekmez) */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%230f766e' fill-opacity='0.035'%3E%3Cellipse cx='30' cy='38' rx='9' ry='7'/%3E%3Ccircle cx='19' cy='26' r='4'/%3E%3Ccircle cx='27' cy='20' r='4'/%3E%3Ccircle cx='36' cy='20' r='4'/%3E%3Ccircle cx='43' cy='27' r='4'/%3E%3Cellipse cx='88' cy='96' rx='9' ry='7'/%3E%3Ccircle cx='77' cy='84' r='4'/%3E%3Ccircle cx='85' cy='78' r='4'/%3E%3Ccircle cx='94' cy='78' r='4'/%3E%3Ccircle cx='101' cy='85' r='4'/%3E%3C/g%3E%3C/svg%3E");
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+/* Bootstrap butonları değişken yerine sabit renk kullandığı için ayrıca ezilir */
+.btn-primary {
+  --bs-btn-bg: var(--klinik-ana);
+  --bs-btn-border-color: var(--klinik-ana);
+  --bs-btn-hover-bg: var(--klinik-ana-koyu);
+  --bs-btn-hover-border-color: var(--klinik-ana-koyu);
+  --bs-btn-active-bg: var(--klinik-ana-koyu);
+  --bs-btn-active-border-color: var(--klinik-ana-koyu);
+  --bs-btn-disabled-bg: var(--klinik-ana);
+  --bs-btn-disabled-border-color: var(--klinik-ana);
+}
+
+.btn-success {
+  --bs-btn-bg: #0d9488;
+  --bs-btn-border-color: #0d9488;
+  --bs-btn-hover-bg: var(--klinik-ana);
+  --bs-btn-hover-border-color: var(--klinik-ana);
+  --bs-btn-active-bg: var(--klinik-ana-koyu);
+  --bs-btn-active-border-color: var(--klinik-ana-koyu);
+}
+
+.btn-outline-success {
+  --bs-btn-color: #0d9488;
+  --bs-btn-border-color: #0d9488;
+  --bs-btn-hover-bg: #0d9488;
+  --bs-btn-hover-border-color: #0d9488;
+  --bs-btn-active-bg: var(--klinik-ana);
+  --bs-btn-active-border-color: var(--klinik-ana);
+}
+
+.btn {
+  font-weight: 500;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--klinik-ana);
+  --bs-btn-border-color: var(--klinik-ana);
+  --bs-btn-hover-bg: var(--klinik-ana);
+  --bs-btn-hover-border-color: var(--klinik-ana);
+  --bs-btn-active-bg: var(--klinik-ana-koyu);
+  --bs-btn-active-border-color: var(--klinik-ana-koyu);
+}
+
+.btn:focus-visible, .form-control:focus, .form-select:focus, .form-check-input:focus {
+  border-color: var(--klinik-ana);
+  box-shadow: 0 0 0 0.2rem rgba(15, 118, 110, .25);
+}
+
+/* Üst menü */
+.navbar-klinik {
+  background: linear-gradient(90deg, var(--klinik-ana-koyu), var(--klinik-ana));
+}
+
+.navbar-klinik .nav-link.aktif {
+  font-weight: 600;
+  border-bottom: 2px solid #fff;
+}
+
+/* Kartlar: köşeler biraz daha yuvarlak, gölge hafif */
+.card {
+  border: 0;
+  border-radius: .75rem;
+}
+
+.card.shadow-sm:hover {
+  box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .08) !important;
+}
+
+.table > thead.table-light > tr > th {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---------- Bütün sayfalar için ortak görünüm (10. gün) ----------
+   Sayfaların HTML'ine dokunmadan, var olan Bootstrap sınıflarını hedefleyerek güzelleştiriyoruz. */
+
+/* Sayfa başlıkları */
+main h1.h3 {
+  font-weight: 700;
+  color: var(--klinik-ana-koyu);
+}
+
+/* Tablolar beyaz, köşeleri yuvarlak bir kart içinde dursun */
+main .table-responsive {
+  background: #fff;
+  border-radius: var(--bs-border-radius-lg);
+  box-shadow: 0 .125rem .5rem rgba(15, 118, 110, .08);
+  margin-bottom: 1rem;
+}
+
+main .table-responsive > .table {
+  margin-bottom: 0;
+}
+
+/* Form içindeki tablo (çalışma saatleri) zaten kartın içinde: ikinci gölge olmasın */
+main form .table-responsive {
+  box-shadow: none;
+}
+
+.table > thead > tr > th,
+.table > thead.table-light > tr > th {
+  background: #f0fdfa;
+  color: var(--klinik-ana-koyu);
+  font-size: .8rem;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  border-bottom: 2px solid #ccfbf1;
+  padding-top: .75rem;
+  padding-bottom: .75rem;
+}
+
+.table > tbody > tr > td {
+  padding-top: .7rem;
+  padding-bottom: .7rem;
+}
+
+.table-hover > tbody > tr:hover > * {
+  --bs-table-bg-state: #f0fdfa;
+}
+
+/* Kaydet / Düzenle formları (Klinik, Hizmet, Veteriner, Evcil Hayvan, Çalışma saatleri) beyaz kart görünümünde */
+main .row > [class*="col-"] > form[method="post"]:not(.card),
+main > form[method="post"]:not(.card) {
+  background: #fff;
+  border-radius: var(--bs-border-radius-lg);
+  box-shadow: 0 .125rem .5rem rgba(15, 118, 110, .08);
+  padding: 1.5rem;
+}
+
+/* Sayfanın doğrudan içindeki form (çalışma saatleri) içeriği kadar geniş olsun */
+main > form[method="post"]:not(.card) {
+  width: fit-content;
+  max-width: 100%;
+}
+
+/* Form alanları */
+.form-control, .form-select {
+  border-color: #d5e3e1;
+  background-color: #fcfefe;
+}
+
+/* İşaret kutuları ve radyo düğmeleri de tema renginde (Bootstrap'te mavi) */
+.form-check-input:checked {
+  background-color: var(--klinik-ana);
+  border-color: var(--klinik-ana);
+}
+
+.form-label {
+  font-weight: 500;
+  color: #334155;
+}
+
+fieldset, .border.rounded {
+  border-color: #d5e3e1 !important;
+}
+
+/* Rozetler hap şeklinde */
+.badge {
+  border-radius: 50rem;
+  font-weight: 600;
+  padding: .4em .7em;
+}
+
+/* Uyarı kutuları */
+.alert {
+  border: 0;
+  border-left: 4px solid currentColor;
+}
+
+/* Admin paneli ve listelerdeki kartlarda simge kutusu */
+.card .ikon-kutu {
+  margin-bottom: .75rem;
+}
+
+/* Saat seçme butonları (randevu al) biraz daha belirgin */
+.btn-check + .btn-outline-success {
+  min-width: 4.5rem;
+}
+
+/* Hafif giriş animasyonu: sayfa açılırken içerik yumuşakça belirir */
+main {
+  animation: belir .25s ease-out;
+}
+
+@keyframes belir {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Hareket azaltma tercihi olan kullanıcılar için animasyonu kapat (erişilebilirlik) */
+@media (prefers-reduced-motion: reduce) {
+  main { animation: none; }
+}
+
+/* Ana sayfa karşılama alanı */
+.hero {
+  background: linear-gradient(135deg, var(--klinik-acik), #fff);
+  border-radius: 1rem;
+}
+
+.ikon-kutu {
+  width: 3rem;
+  height: 3rem;
+  border-radius: .75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  background: var(--klinik-acik);
+}
+
+/* Doğrulama (validation) mesajları: jQuery Validate'in sınıfları Bootstrap görünümüne bağlanır */
+.field-validation-error {
+  color: var(--bs-danger);
+  font-size: .875em;
+  display: block;
+  margin-top: .25rem;
+}
+
+.validation-summary-errors ul {
+  margin-bottom: 0;
+  padding-left: 1.25rem;
+}
+
+/* Alt bilgi */
+.footer {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  padding: 1rem 0;
+  font-size: .875rem;
+}
+
+/* Asistan sohbet sayfası */
+.sohbet {
+  height: 55vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+}
+
+.mesaj {
+  max-width: 80%;
+  padding: .6rem .9rem;
+  border-radius: 1rem;
+  white-space: pre-wrap; /* asistanın satır sonları korunsun */
+}
+
+.mesaj.kullanici {
+  align-self: flex-end;
+  background: var(--klinik-ana);
+  color: #fff;
+  border-bottom-right-radius: .25rem;
+}
+
+.mesaj.asistan {
+  align-self: flex-start;
+  background: #f1f5f9;
+  border-bottom-left-radius: .25rem;
+}
+
+.mesaj.hata {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.mesaj.bekliyor {
   color: var(--bs-secondary-color);
-  text-align: end;
+  font-style: italic;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+.mesaj .araclar {
+  margin-top: .4rem;
 }

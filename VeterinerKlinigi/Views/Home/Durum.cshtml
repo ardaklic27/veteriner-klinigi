@@ -1,0 +1,19 @@
+@{
+    var kod = (int)ViewData["Kod"]!;
+    // switch ifadesi: koda göre başlık ve açıklama
+    var (baslik, aciklama) = kod switch
+    {
+        404 => ("Sayfa bulunamadı", "Aradığınız sayfa ya da kayıt yok veya silinmiş olabilir."),
+        403 => ("Erişim engellendi", "Bu sayfayı görüntüleme yetkiniz yok."),
+        400 => ("Geçersiz istek", "Gönderilen bilgiler anlaşılamadı."),
+        _ => ("Bir sorun oluştu", "İsteğiniz işlenemedi.")
+    };
+    ViewData["Title"] = baslik;
+}
+
+<div class="text-center py-5">
+    <p class="display-1 fw-bold text-primary mb-0">@kod</p>
+    <h1 class="h3 mb-3">@baslik</h1>
+    <p class="text-muted mb-4">@aciklama</p>
+    <a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-primary">Ana sayfaya dön</a>
+</div>

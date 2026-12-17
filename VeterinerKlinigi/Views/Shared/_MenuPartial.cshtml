@@ -1,0 +1,51 @@
+@* 10. gün: rol bazlı menü. Her kullanıcı yalnızca yetkisi olan sayfaların bağlantısını görür.
+   (Bu yalnızca görünüm kolaylığı; asıl koruma controller'lardaki [Authorize] etiketleri.) *@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Aktif(string ad) => controller == ad ? "aktif" : "";
+}
+@if (User.Identity?.IsAuthenticated == true)
+{
+    @if (User.IsInRole(Roller.Uye))
+    {
+        <li class="nav-item">
+            <a class="nav-link @Aktif("EvcilHayvanlar")" asp-area="" asp-controller="EvcilHayvanlar" asp-action="Index">Hayvanlarım</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @Aktif("Randevular")" asp-area="" asp-controller="Randevular" asp-action="Index">Randevularım</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" asp-area="" asp-controller="Randevular" asp-action="Al">+ Randevu Al</a>
+        </li>
+    }
+    else
+    {
+        @* Veteriner ve Admin *@
+        <li class="nav-item">
+            <a class="nav-link @Aktif("Randevular")" asp-area="" asp-controller="Randevular" asp-action="Index">Randevular</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @Aktif("EvcilHayvanlar")" asp-area="" asp-controller="EvcilHayvanlar" asp-action="Index">Hasta Kayıtları</a>
+        </li>
+    }
+    @* Asistan: giriş yapan herkes (araçlar role göre MCP sunucusunda süzülür) *@
+    <li class="nav-item">
+        <a class="nav-link @Aktif("Asistan")" asp-area="" asp-controller="Asistan" asp-action="Index">🤖 Asistan</a>
+    </li>
+    @if (User.IsInRole(Roller.Admin))
+    {
+        @* Açılır menü (dropdown): Bootstrap'in JavaScript'i (bootstrap.bundle) çalıştırır *@
+        <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle @(ViewContext.RouteData.Values["area"]?.ToString() == "Admin" ? "aktif" : "")"
+               href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Yönetim</a>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" asp-area="Admin" asp-controller="Panel" asp-action="Index">Admin Paneli</a></li>
+                <li><hr class="dropdown-divider" /></li>
+                <li><a class="dropdown-item" asp-area="Admin" asp-controller="Klinikler" asp-action="Index">Klinikler</a></li>
+                <li><a class="dropdown-item" asp-area="Admin" asp-controller="Hizmetler" asp-action="Index">Hizmetler</a></li>
+                <li><a class="dropdown-item" asp-area="Admin" asp-controller="Veterinerler" asp-action="Index">Veterinerler</a></li>
+                <li><a class="dropdown-item" asp-area="Admin" asp-controller="Uzmanliklar" asp-action="Index">Uzmanlıklar</a></li>
+            </ul>
+        </li>
+    }
+}

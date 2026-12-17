@@ -73,7 +73,8 @@ public class HesapController : Controller
         var sonuc = await _userManager.CreateAsync(kullanici, model.Sifre);
         if (!sonuc.Succeeded)
         {
-            foreach (var hata in sonuc.Errors)
+            // DistinctBy: kullanıcı adı ve e-posta aynı olduğu için "zaten var" hatası iki kez gelir, birini göster
+            foreach (var hata in sonuc.Errors.DistinctBy(h => h.Description))
             {
                 ModelState.AddModelError(string.Empty, hata.Description);
             }
