@@ -22,6 +22,7 @@ public interface IRandevuService
     Task<IslemSonucu> OnaylaAsync(int id, ClaimsPrincipal kullanici);
     Task<IslemSonucu> ReddetAsync(int id, ClaimsPrincipal kullanici);
     Task<IslemSonucu> IptalEtAsync(int id, ClaimsPrincipal kullanici);
+    Task<IslemSonucu> SilAsync(int id, ClaimsPrincipal kullanici);
 
     Task<IslemSonucu> MuayeneNotuKaydetAsync(MuayeneNotu not, ClaimsPrincipal kullanici);
 

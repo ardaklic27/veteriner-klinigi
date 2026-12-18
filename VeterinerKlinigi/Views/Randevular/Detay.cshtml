@@ -60,6 +60,12 @@
                             <button type="submit" class="btn btn-outline-danger">Randevuyu iptal et</button>
                         </form>
                     }
+                    @if (User.IsInRole(Roller.Admin))
+                    {
+                        <form asp-action="Sil" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Randevu kalıcı olarak silinsin mi? Bu işlem geri alınamaz.')">
+                            <button type="submit" class="btn btn-danger">Sil</button>
+                        </form>
+                    }
                 </div>
                 @if (bekliyor && !gelecekte)
                 {

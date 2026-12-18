@@ -404,6 +404,26 @@ public class RandevuService : IRandevuService
         return IslemSonucu.Tamam();
     }
 
+    // Kalıcı silme yalnızca Admin'e açık (yanlış girilmiş / test kaydını temizlemek için).
+    // Üye iptal eder, veteriner reddeder; onlarda kayıt geçmiş olarak kalır.
+    public async Task<IslemSonucu> SilAsync(int id, ClaimsPrincipal kullanici)
+    {
+        if (!kullanici.IsInRole(Roller.Admin))
+        {
+            return IslemSonucu.Yasak("Randevuyu yalnızca Admin silebilir.");
+        }
+
+        var randevu = await _db.Randevular.FirstOrDefaultAsync(r => r.Id == id);
+        if (randevu is null)
+        {
+            return IslemSonucu.Bulunamadi("Randevu bulunamadı.");
+        }
+
+        _db.Randevular.Remove(randevu); // Varsa muayene notu da birlikte silinir (cascade)
+        await _db.SaveChangesAsync();
+        return IslemSonucu.Tamam();
+    }
+
     public async Task<IslemSonucu> MuayeneNotuKaydetAsync(MuayeneNotu not, ClaimsPrincipal kullanici)
     {
         if (!kullanici.PersonelMi())

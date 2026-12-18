@@ -30,7 +30,7 @@ ASP.NET Core MVC (.NET 10), C#, Entity Framework Core (Code First, Migration, SQ
 ## Roller
 | Rol | Yapabildikleri |
 |---|---|
-| **Admin** | Klinik, hizmet, veteriner, uzmanlık CRUD; bütün randevuları ve hasta kayıtlarını görür, onaylar / reddeder; ciro raporu |
+| **Admin** | Klinik, hizmet, veteriner, uzmanlık CRUD; bütün randevuları ve hasta kayıtlarını görür, onaylar / reddeder, gerekirse randevuyu siler; ciro raporu |
 | **Veteriner** | Yalnızca kendi randevularını görür, onaylar / reddeder, muayene notu girer; hasta kayıtlarını ve aşıları görür |
 | **Üye** (hayvan sahibi) | Kendi hayvanları ve aşı kayıtları, randevu alma / iptal, asistan ile randevu talebi |
 

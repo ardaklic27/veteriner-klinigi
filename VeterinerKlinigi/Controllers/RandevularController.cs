@@ -117,6 +117,22 @@ public class RandevularController : Controller
     }
 
     [HttpPost]
+    [Authorize(Roles = Roller.Admin)]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Sil(int id)
+    {
+        var sonuc = await _randevuService.SilAsync(id, User);
+        if (!sonuc.Basarili)
+        {
+            TempData["Hata"] = sonuc.Hata;
+            return RedirectToAction(nameof(Detay), new { id });
+        }
+
+        TempData["Basari"] = "Randevu silindi.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
     [Authorize(Roles = PersonelRolleri)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> MuayeneNotu([FromRoute] int id, MuayeneNotuFormViewModel model)
